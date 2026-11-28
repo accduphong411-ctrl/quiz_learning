@@ -579,11 +579,59 @@
   </div>
 </div>
 
+<div id="adminEditModal" class="gate-overlay" style="display:none;z-index:9500;">
+  <div class="gate-card" style="max-width:720px;text-align:left;max-height:92vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:1.2rem;color:#38bdf8;">✏️ Chỉnh Sửa Câu Hỏi & Đáp Án (Áp dụng cho toàn bộ Web)</h2>
+      <button class="btn" style="padding:4px 10px;" onclick="closeAdminQuestionModal()">✖ Đóng</button>
+    </div>
+    <input type="hidden" id="admEditQId">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted);display:block;margin-bottom:4px;">Môn học:</label>
+        <input type="text" id="admEditSubj" class="search-input" style="margin-bottom:0;padding:8px 10px;">
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted);display:block;margin-bottom:4px;">Nhóm kiến thức:</label>
+        <input type="text" id="admEditTopic" class="search-input" style="margin-bottom:0;padding:8px 10px;">
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:0.82rem;color:var(--muted);display:block;margin-bottom:4px;">Nội dung câu hỏi:</label>
+      <textarea id="admEditQText" rows="3" class="search-input" style="margin-bottom:0;padding:8px 10px;font-family:inherit;"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div><label style="font-size:0.78rem;color:var(--muted);">Phương án A:</label><input type="text" id="admEditOptA" class="search-input" style="margin-bottom:0;padding:6px 10px;"></div>
+      <div><label style="font-size:0.78rem;color:var(--muted);">Phương án B:</label><input type="text" id="admEditOptB" class="search-input" style="margin-bottom:0;padding:6px 10px;"></div>
+      <div><label style="font-size:0.78rem;color:var(--muted);">Phương án C:</label><input type="text" id="admEditOptC" class="search-input" style="margin-bottom:0;padding:6px 10px;"></div>
+      <div><label style="font-size:0.78rem;color:var(--muted);">Phương án D:</label><input type="text" id="admEditOptD" class="search-input" style="margin-bottom:0;padding:6px 10px;"></div>
+      <div><label style="font-size:0.78rem;color:var(--muted);">Phương án E (nếu có):</label><input type="text" id="admEditOptE" class="search-input" style="margin-bottom:0;padding:6px 10px;"></div>
+      <div><label style="font-size:0.78rem;color:var(--muted);">Phương án F (nếu có):</label><input type="text" id="admEditOptF" class="search-input" style="margin-bottom:0;padding:6px 10px;"></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:0.82rem;color:#4ade80;font-weight:700;display:block;margin-bottom:4px;">Đáp án đúng (VD: A hoặc BC hoặc ADE):</label>
+      <input type="text" id="admEditAns" class="search-input" style="margin-bottom:0;padding:8px 10px;font-weight:700;color:#4ade80;text-transform:uppercase;">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:0.82rem;color:var(--muted);display:block;margin-bottom:4px;">Giải thích (Tiếng Việt):</label>
+      <textarea id="admEditExp" rows="3" class="search-input" style="margin-bottom:0;padding:8px 10px;font-family:inherit;"></textarea>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-danger" onclick="deleteCurrentEditingQuestion()">🗑️ Xóa câu hỏi này</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="resetSingleQuestionOverride()">↩️ Khôi phục gốc</button>
+        <button class="btn btn-primary" id="btnSaveQEdit" onclick="saveAdminQuestionEdit()">💾 Lưu & Đồng bộ cho mọi User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="brand" onclick="setMode('subjects')">
     <span id="siteTitleBrand">🎓 Hệ Thống Ôn Thi Trắc Nghiệm Đa Môn</span>
     <span class="badge" id="totalBadge">0 Câu</span>
     <span class="user-pill" id="userBadge" style="display:none;"></span>
+    <button class="btn" id="btnPreviewUser" style="display:none;padding:3px 10px;font-size:0.76rem;background:#4c1d95;border-color:#8b5cf6;" onclick="event.stopPropagation(); toggleUserPreviewMode()">👁️ Xem thử User</button>
     <button class="btn" id="btnLogoutCode" style="display:none;padding:3px 10px;font-size:0.76rem;background:#334155;" onclick="event.stopPropagation(); logoutCodeSession()">🔑 Đổi mã / Thoát</button>
   </div>
   <div class="nav-tabs">
@@ -637,10 +685,11 @@
 <script>
 const RAW_QUESTIONS = [{"id": 1, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following libraries are suitable for asynchronous operations in Python?", "options": {"A": "Threading", "B": "Requests", "C": "asyncio", "D": "AIOHTTP"}, "answers": ["C", "D"], "explanation": "", "slide_img": "images/q_2178_slide_1795876203897.jpg", "note_img": "images/q_2178_note_1795876203897.jpg"}, {"id": 2, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are important steps when implementing locks to prevent race conditions in threading?", "options": {"A": "Acquiring the lock before accessing shared resources", "B": "Using global variables to store lock states", "C": "Ensuring lock acquisition happens in the main thread", "D": "Avoiding the use of any delay mechanisms", "E": "Releasing the lock after accessing shared resources"}, "answers": ["A", "E"], "explanation": "", "slide_img": "images/q_2179_slide_1795876205689.jpg", "note_img": "images/q_2179_note_1795876205689.jpg"}, {"id": 3, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following tasks can be effectively handled using Python's multiprocessing module?", "options": {"A": "Managing a GUI application", "B": "Performing CPU-intensive calculations", "C": "Executing database transactions", "D": "Parallelizing web scraping tasks", "E": "Handling large file uploads over the network"}, "answers": ["B", "D"], "explanation": "", "slide_img": "images/q_2180_slide_1795876207375.jpg", "note_img": "images/q_2180_note_1795876207375.jpg"}, {"id": 4, "subject": "APO201c", "topic": "📚 Danh sách liên kết, Ngăn xếp & Hàng đợi (Linked List, Stack, Queue)", "question": "Which of the following actions are important for managing input queues and implementing a scheduler class for threading?", "options": {"A": "Implementing a delay to avoid spamming", "B": "Creating a scheduler class", "C": "Initializing the input queue", "D": "Reading symbols from a predefined list", "E": "Setting up environment variables"}, "answers": ["B", "C"], "explanation": "", "slide_img": "images/q_2181_slide_1795876208881.jpg", "note_img": "images/q_2181_note_1795876208881.jpg"}, {"id": 5, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are benefits of using threading to optimize network communication times?", "options": {"A": "Increased complexity", "B": "Reduced latency", "C": "Enhanced scalability", "D": "Simplifies debugging", "E": "Improved resource utilization"}, "answers": ["B", "C", "E"], "explanation": "", "slide_img": "images/q_2182_slide_1795876210384.jpg", "note_img": "images/q_2182_note_1795876210384.jpg"}, {"id": 6, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "Which of the following are not commonly used serialization formats?", "options": {"A": "JSON", "B": "HTTP", "C": "XML", "D": "TCP", "E": "Dictionaries"}, "answers": ["B", "D", "E"], "explanation": "", "slide_img": "images/q_2183_slide_1795876211806.jpg", "note_img": "images/q_2183_note_1795876211806.jpg"}, {"id": 7, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are Key steps in implementing error handling in a threaded class?", "options": {"A": "Implementing global variables for error messages", "B": "Restarting the entire program on an error", "C": "Using try-except blocks within threads", "D": "Logging errors to a file for later review", "E": "Using the finally block to clean up resources"}, "answers": ["C", "D", "E"], "explanation": "", "slide_img": "images/q_2184_slide_1795876213351.jpg", "note_img": "images/q_2184_note_1795876213351.jpg"}, {"id": 8, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following statements are true about using the starmap function in Python's multiprocessing module?", "options": {"A": "It is used for inter-process communication between different processes", "B": "It is mainly used for threading rather than multiprocessing", "C": "It can be used to parallelize tasks across multiple CPUs", "D": "It is similar to the map function but can handle multiple arguments", "E": "It allows you to supply multiple arguments to a function"}, "answers": ["C", "D", "E"], "explanation": "", "slide_img": "images/q_2185_slide_1795876214913.jpg", "note_img": "images/q_2185_note_1795876214913.jpg"}, {"id": 9, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "Define the database model using SQLAIchemy's ORM", "B": "Create input queues for reading symbols", "C": "Implement the sum of squares function", "D": "Establish a database connection using environment variables", "E": "Develop functions to insert data into the database"}, "answers": ["A", "B", "D", "E"], "explanation": "", "slide_img": "images/q_2186_slide_1795876216620.jpg", "note_img": "images/q_2186_note_1795876216620.jpg"}, {"id": 10, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What are the differences between greedy and non-greedy matching in regular expressions? (Choose 2 correct answers)", "options": {"A": "Greedy matching attempts to match the longest string possible.", "B": "Non-greedy matching attempts to match the shortest string possible.", "C": "Greedy matching involves more grouping of expressions.", "D": "Non-greedy matching matches only at the start of a string.", "E": "Non-greedy matching is more efficient in all cases."}, "answers": ["A", "B"], "explanation": "", "slide_img": "images/q_2187_slide_1795876218462.jpg", "note_img": "images/q_2187_note_1795876218462.jpg"}, {"id": 11, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which symbols are used in regular expressions to denote the start and end of a string? (Choose 2 correct answers)", "options": {"A": "* for the start of a string.", "B": "$ for the end of a string.", "C": "* for the start of a string.", "D": ". for the end of a string.", "E": "() for the start and end of a string."}, "answers": ["A", "B"], "explanation": "", "slide_img": "images/q_2188_slide_1795876220828.jpg", "note_img": "images/q_2188_note_1795876220828.jpg"}, {"id": 12, "subject": "APO201c", "topic": "🚢 Vận tải biển, Hàng không & Đa phương thức (Multimodal)", "question": "What are some of the key concepts involved in establishing a socket connection in Python? (Choose 4 correct answers)", "options": {"A": "Creating a socket object", "B": "Binding to an IP address and port number", "C": "Putting the socket into listening mode", "D": "Closing the socket after communication", "E": "Allocating memory for buffers", "F": "Associating file descriptors with socket objects"}, "answers": ["A", "B", "C", "D"], "explanation": "", "slide_img": "images/q_2189_slide_1795876222436.jpg", "note_img": "images/q_2189_note_1795876222436.jpg"}, {"id": 13, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What are the benefits of using a YAML file in a data processing pipeline? (Choose 3 correct answers)", "options": {"A": "Ensures consistent configuration across different environments", "B": "Facilitates human-readable configuration management.", "C": "Automates the execution of Python scripts.", "D": "Supports dynamic scaling of application resources.", "E": "Simplifies version control of configuration changes."}, "answers": ["A", "B", "E"], "explanation": "", "slide_img": "images/q_2190_slide_1795876223973.jpg", "note_img": "images/q_2190_note_1795876223973.jpg"}, {"id": 14, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are characteristics that differentiate XML from JSON as serialization formats? (Choose 3 correct answers)", "options": {"A": "XML uses tags, while JSON uses key-value pairs", "B": "Only JSON is human-readable, XML is not", "C": "XML can represent complex data structures", "D": "JSON is designed for lightweight data interchange", "E": "XML is supported across more platforms than JSON"}, "answers": ["A", "C", "D"], "explanation": "", "slide_img": "images/q_2191_slide_1795876225505.jpg", "note_img": "images/q_2191_note_1795876225505.jpg"}, {"id": 15, "subject": "APO201c", "topic": "📐 Phụ thuộc hàm & Chuẩn hóa CSDL (1NF, 2NF, 3NF, BCNF)", "question": "Which of the following techniques can be used in Python to clean and preprocess datasets before analysis? (Choose 3 correct answers)", "options": {"A": "Handling missing values", "B": "Removing duplicates", "C": "Data visualization", "D": "Scaling and normalization", "E": "Compiling code"}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2192_slide_1795876226979.jpg", "note_img": "images/q_2192_note_1795876226979.jpg"}, {"id": 16, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following operations can be performed using Unix time? (Choose 3 correct answers)", "options": {"A": "Arithmetic operations like addition and subtraction", "B": "Comparisons to determine order of events", "C": "Conversion to human-readable date formats", "D": "Direct timezone conversion without additional libraries", "E": "Natural language processing of dates"}, "answers": ["A", "B", "C"], "explanation": "", "slide_img": "images/q_2193_slide_1795876228493.jpg", "note_img": "images/q_2193_note_1795876228493.jpg"}, {"id": 17, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following tasks can be efficiently managed using Python's asyncio library? (Choose 4 correct answers)", "options": {"A": "Managing multiple asynchronous operations.", "B": "Managing CPU-intensive computations.", "C": "Performing asynchronous HTTP requests.", "D": "Handling database transactions asynchronously", "E": "Scheduling and running multiple tasks concurrently."}, "answers": ["A", "C", "D", "E"], "explanation": "", "slide_img": "images/q_2194_slide_1795876230017.jpg", "note_img": "images/q_2194_note_1795876230017.jpg"}, {"id": 18, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are considered basic statistics that can be computed from a dataset? (Choose 3 correct answers)", "options": {"A": "Mean", "B": "Standard deviation", "C": "Font style", "D": "Median"}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2195_slide_1795876231473.jpg", "note_img": "images/q_2195_note_1795876231473.jpg"}, {"id": 19, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following steps are necessary to install Python on a Windows system and verify its installation? (Choose 3 correct answers)", "options": {"A": "Download the Python installer from the official website", "B": "Add Python to the system PATH variable", "C": "Restart the computer after installation", "D": "Open Command Prompt and run ‘python —-version’", "E": "Modify BIOS settings to enable Python execution"}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2196_slide_1795876232999.jpg", "note_img": "images/q_2196_note_1795876232999.jpg"}, {"id": 20, "subject": "APO201c", "topic": "📜 Incoterms, Chứng từ vận tải (B/L) & Hải quan", "question": "Which of the following are necessary steps when converting JSON strings into Python dictionary objects? (Choose 2 correct answers)", "options": {"A": "Use the json.loads() function.", "B": "Manually parse the JSON string", "C": "Access JSON data using dot notation.", "D": "Import the json module", "E": "Use the json.dumps() function to convert the string"}, "answers": ["A", "D"], "explanation": "", "slide_img": "images/q_2197_slide_1795876234558.jpg", "note_img": "images/q_2197_note_1795876234558.jpg"}, {"id": 21, "subject": "APO201c", "topic": "🔍 Sắp xếp, Tìm kiếm & Bảng băm (Sorting, Searching, Hashing)", "question": "Which of the following are valid Python regular expression functions or methods? (Choose 3 correct answers)", "options": {"A": "re.search()", "B": "re.match()", "C": "re.findall()", "D": "re.align()", "E": "re-sort()"}, "answers": ["A", "B", "C"], "explanation": "", "slide_img": "images/q_2198_slide_1795876236071.jpg", "note_img": "images/q_2198_note_1795876236071.jpg"}, {"id": 22, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following steps are involved in drawing and filling a square with color using the Turtle graphics in Python? (Choose 3 correct answers)", "options": {"A": "Move the turtle forward by the side length.", "B": "Turn the turtle 90 degrees.", "C": "Change the turtle's speed to maximum.", "D": "Use the begin_fill() method to start filling.", "E": "Use the write() method to label the shape."}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2199_slide_1795876237639.jpg", "note_img": "images/q_2199_note_1795876237639.jpg"}, {"id": 23, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are characteristics of asynchronous programming? (Choose 2 correct answers)", "options": {"A": "Non-blocking code execution", "B": "Single-threaded execution only", "C": "Concurrent task management", "D": "Immediate execution of tasks"}, "answers": ["A", "C"], "explanation": "", "slide_img": "images/q_2200_slide_1795876239111.jpg", "note_img": "images/q_2200_note_1795876239111.jpg"}, {"id": 24, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are characteristics of the CSV file format? (Choose 3 correct answers)", "options": {"A": "CSV stores data in a plain text format.", "B": "CSV supports hierarchical data structures.", "C": "CSV can store binary data directly.", "D": "CSV uses a comma as a delimiter by default.", "E": "CSV files do not hold metadata like data types."}, "answers": ["A", "D", "E"], "explanation": "", "slide_img": "images/q_2201_slide_1795876240653.jpg", "note_img": "images/q_2201_note_1795876240653.jpg"}, {"id": 25, "subject": "APO201c", "topic": "🔐 Mật mã học (Cryptography), PKI & Hashing", "question": "Which of the following actions can help in exploring and utilizing datasets for machine learning projects? (Choose 3 correct answers)", "options": {"A": "Data normalization", "B": "File compression", "C": "Feature selection", "D": "Data encryption", "E": "Data visualization"}, "answers": ["A", "C", "E"], "explanation": "", "slide_img": "images/q_2202_slide_1795876242158.jpg", "note_img": "images/q_2202_note_1795876242158.jpg"}, {"id": 26, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When implementing a multiprocessing pool, which of the following practices can help ensure effective task distribution? (Choose 2 correct answers)", "options": {"A": "Ensuring tasks are independent of each other.", "B": "Always using more processes than available CPU cores.", "C": "Minimizing inter-process communication.", "D": "Using shared memory for all data between processes.", "E": "Ensuring each process handles a different type of task."}, "answers": ["A", "C"], "explanation": "", "slide_img": "images/q_2203_slide_1795876243866.jpg", "note_img": "images/q_2203_note_1795876243866.jpg"}, {"id": 27, "subject": "APO201c", "topic": "🗺️ Mô hình thực thể kết hợp (ERD, EER & Thiết kế CSDL)", "question": "When working with multiple inheritance in Python, what does the method resolution order (MRO) determine? (Choose 2 correct answers)", "options": {"A": "The sequence of base classes searched when a method Is called", "B": "The order in which constructors are called", "C": "How attribute lookups are conducted", "D": "The priority of operator overloading", "E": "Inheritance hierarchy depth"}, "answers": ["A", "C"], "explanation": "", "slide_img": "images/q_2204_slide_1795876245389.jpg", "note_img": "images/q_2204_note_1795876245389.jpg"}, {"id": 28, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following tasks can be performed using regular expressions in Python? (Choose 3 correct answers)", "options": {"A": "Extract email addresses from text", "B": "Validate phone number formats", "C": "Parse JSON objects", "D": "Search for patterns in strings"}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2205_slide_1795876246885.jpg", "note_img": "images/q_2205_note_1795876246885.jpg"}, {"id": 29, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When developing a GUI with Tkinter, which of the following are valid widget options? (Choose 3 correct answers)", "options": {"A": "Button", "B": "Label", "C": "FrameBox", "D": "Entry", "E": "Slider"}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2206_slide_1795876248352.jpg", "note_img": "images/q_2206_note_1795876248352.jpg"}, {"id": 30, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Identify the advantages of using multiprocessing over threading for CPU-intensive tasks? (Choose 2 correct answers)", "options": {"A": "Allows for true parallel execution on multiple CPU cores.", "B": "Reduces the risk of race conditions in shared memory.", "C": "Consumes less memory compared to threading.", "D": "Offers better performance for I/O-bound tasks", "E": "Simplifies the implementation of complex task dependencies."}, "answers": ["A", "B"], "explanation": "", "slide_img": "images/q_2207_slide_1795876250172.jpg", "note_img": "images/q_2207_note_1795876250172.jpg"}, {"id": 31, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In Python, how can you implement timeout mechanisms in asynchronous code? (Choose 2 correct answers)", "options": {"A": "Using ‘asyncio.wait_for’ to limit task execution time", "B": "Using ‘time.sleep' to pause execution until a timeout is reached.", "C": "Utilizing 'asyncio.gather to enforce task completion deadlines.", "D": "Applying ‘asyncio.timeout()' to manage the execution time of coroutines.", "E": "Employing ‘asyncio.run()' to automatically handle timeout conditions."}, "answers": ["A", "D"], "explanation": "", "slide_img": "images/q_2208_slide_1795876251782.jpg", "note_img": "images/q_2208_note_1795876251782.jpg"}, {"id": 32, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are basic symbols commonly used in regular expressions? (Choose 2 correct answers)", "options": {"A": "* (caret)", "B": "@ (at symbol)", "C": ". (dot)", "D": "% (percent)"}, "answers": ["A", "C"], "explanation": "", "slide_img": "images/q_2209_slide_1795876253245.jpg", "note_img": "images/q_2209_note_1795876253245.jpg"}, {"id": 33, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "Identify the key events and figures in the early development of the Internet? (Choose 3 correct answers)", "options": {"A": "Vint Cerf's contribution to TCP/IP", "B": "Tim Berners-Lee inventing the Internet", "C": "Introduction of ARPANET in 1969", "D": "First email sent", "E": "Development of Netscape Navigator"}, "answers": ["A", "C", "D"], "explanation": "", "slide_img": "images/q_2210_slide_1795876254745.jpg", "note_img": "images/q_2210_note_1795876254745.jpg"}, {"id": 34, "subject": "APO201c", "topic": "💻 Ngôn ngữ SQL (SELECT, JOIN, DDL, DML, Trigger, View)", "question": "When implementing functionality to add and remove tasks from a list in a Tkinter application, which of the following steps are important? (Choose 3 correct answers)", "options": {"A": "Define functions to add and remove tasks", "B": "Update the display of tasks", "C": "Check internet connection", "D": "Use global variables for task storage", "E": "Link functions to buttons for task operations"}, "answers": ["A", "B", "E"], "explanation": "", "slide_img": "images/q_2211_slide_1795876256403.jpg", "note_img": "images/q_2211_note_1795876256403.jpg"}, {"id": 35, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are objectives to prioritize in data product development? (Choose 3 correct answers)", "options": {"A": "Enhancing user experience", "B": "Maximizing resource consumption", "C": "Ensuring data security and privacy", "D": "Focusing only on short-term gains", "E": "Improving decision-making processes"}, "answers": ["A", "C", "E"], "explanation": "", "slide_img": "images/q_2212_slide_1795876258011.jpg", "note_img": "images/q_2212_note_1795876258011.jpg"}, {"id": 36, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What are the benefits of manipulating the Turtle graphics pen to draw shapes? (Choose 3 correct answers)", "options": {"A": "Allows customization of creative designs.", "B": "Improves CPU performance.", "C": "Facilitates visual learning of geometry concepts.", "D": "Automatically generates animations.", "E": "Aids in teaching programming fundamentals."}, "answers": ["A", "C", "E"], "explanation": "", "slide_img": "images/q_2213_slide_1795876259624.jpg", "note_img": "images/q_2213_note_1795876259624.jpg"}, {"id": 37, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In the context of the early development of the World Wide Web at CERN, identify the key motivations and objectives that were pursued during its creation? (Choose 3 correct answers)", "options": {"A": "Facilitating global collaboration and data sharing among scientists", "B": "Creating a platform for e-commerce transactions", "C": "Simplifying access to information with a user-friendly interface", "D": "Ensuring robust communication in case of nuclear attacks", "E": "Enhancing the ability to share multimedia content"}, "answers": ["A", "C", "E"], "explanation": "", "slide_img": "images/q_2214_slide_1795876261322.jpg", "note_img": "images/q_2214_note_1795876261322.jpg"}, {"id": 38, "subject": "APO201c", "topic": "🌳 Cấu trúc Cây (Binary Tree, BST, AVL, Heap)", "question": "Which of the following are differences between JSON and XML? (Choose 3 correct answers)", "options": {"A": "JSON uses a key-value pair structure, whereas XML uses a tree structure with tags.", "B": "JSON is generally more readable and easier for humans to write compared to XML.", "C": "XML is language-agnostic, whereas JSON is specific to JavaScript.", "D": "XML tends to be more verbose than JSON, requiring more characters to represent the same data.", "E": "JSON natively supports more complex data types than XML."}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2215_slide_1795876262903.jpg", "note_img": "images/q_2215_note_1795876262903.jpg"}, {"id": 39, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are benefits of exploratory data analysis and visualization in data science? (Choose 3 correct answers)", "options": {"A": "Identifying trends and patterns", "B": "Revealing insights", "C": "Cleaning data", "D": "Confirming hypotheses", "E": "Communicating findings effectively"}, "answers": ["A", "B", "E"], "explanation": "", "slide_img": "images/q_2216_slide_1795876264373.jpg", "note_img": "images/q_2216_note_1795876264373.jpg"}, {"id": 40, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "OOOO eee What is the decimal (Base-10) numeric value for the upper case letter \"G\" in the ASCII character set?", "options": {"A": "71", "B": "7", "C": "103", "D": "25073", "E": "14"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2217_slide_1795876266851.jpg", "note_img": "images/q_2217_note_1795876266851.jpg"}, {"id": 41, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "Ee Which of the following TCP sockets is most commonly used for the web protocol (HTTP)?", "options": {"A": "22", "B": "25", "C": "80", "D": "23", "E": "119"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2218_slide_1795876268593.jpg", "note_img": "images/q_2218_note_1795876268593.jpg"}, {"id": 42, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "2002-May-30", "B": "May 30, 2002", "C": "2002-05-30T09:30:10Z", "D": "05/30/2002"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2219_slide_1795876270274.jpg", "note_img": "images/q_2219_note_1795876270274.jpg"}, {"id": 43, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What does the following Python sequence print out? X = 'From: Using the : character’ y = re.findall('*F.+:\", x) print(y)", "options": {"A": "AF.+:", "B": "From:", "C": "['From:']", "D": "['From: Using the :’]", "E": ": (o) > ~ YF"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2220_slide_1795876272684.jpg", "note_img": "images/q_2220_note_1795876272684.jpg"}, {"id": 44, "subject": "APO201c", "topic": "🔒 Bảo mật mạng, AAA, ACL & VPN", "question": "", "options": {"A": "Host, offset, and page", "B": "Document, page, and protocol", "C": "Page, offset, and count", "D": "Protocol, document, and offset", "E": "Protocol, host, and document aaa"}, "answers": ["E"], "explanation": "", "slide_img": "images/q_2221_slide_1795876274429.jpg", "note_img": "images/q_2221_note_1795876274429.jpg"}, {"id": 45, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What ends up in the \"x\" variable in the following code? html = urllib.request.urlopen(url).read() soup = BeautifulSoup(html, ‘html.parser') X = soup(‘a')", "options": {"A": "A list of all the anchor tags (<a..>) in the HTML from the URL", "B": "True if there were any anchor tags in the HTML from the URL", "C": "All of the externally linked CSS files in the HTML from the URL", "D": "All of the paragraphs of the HTML from the URL"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2222_slide_1795876276202.jpg", "note_img": "images/q_2222_note_1795876276202.jpg"}, {"id": 46, "subject": "APO201c", "topic": "🧮 Đại số quan hệ & Mô hình quan hệ (Relational Algebra)", "question": "What kind of variable will you get in Python when the following JSON is parsed? \"id\": \"001\", Wyn WOH \"name\": \"Chuck\"", "options": {"A": "A tuple with three items", "B": "A list of tuples", "C": "A dictionary with three key / value pairs", "D": "A list with three items", "E": "A list with six items"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2223_slide_1795876277789.jpg", "note_img": "images/q_2223_note_1795876277789.jpg"}, {"id": 47, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "dictionary", "B": "file handle", "C": "socket", "D": "list", "E": "regular expression i"}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2224_slide_1795876279596.jpg", "note_img": "images/q_2224_note_1795876279596.jpg"}, {"id": 48, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following regular expressions would extract the URL from this line of HTML: <p>Please click <a href=\"http://www.dr-chuck.com\">here</a></p>", "options": {"A": "href=\"(.+)\"", "B": "href=\".+\"", "C": "http://.*", "D": "<.\">"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2225_slide_1795876281263.jpg", "note_img": "images/q_2225_note_1795876281263.jpg"}, {"id": 49, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which regex pattern correctly matches a string that starts with a capital letter, contains only letters and spaces, and ends with a period (e.g., \"Hello world.\")?", "options": {"A": "‘[A-Z][a-ZA-Z\\s]\\.$", "B": "[A-Z].\"[a-Z].", "C": "NA-Z]+\\s[a-z]+\\.$", "D": "*[A-Z][a-z\\s]\"\\.$"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2226_slide_1795876282854.jpg", "note_img": "images/q_2226_note_1795876282854.jpg"}, {"id": 50, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When you click on an anchor tag in a web page like below, what HTTP request is sent to the server? <p>Please click <a href=\"page1 .htm\">here</a>.</p>", "options": {"A": "GET", "B": "POST", "C": "PUT", "D": "DELETE", "E": "INFO"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2227_slide_1795876284479.jpg", "note_img": "images/q_2227_note_1795876284479.jpg"}, {"id": 51, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Given the following line of text: From stephen.marquard@uct.ac.za Sat Jan 5 09:14:16 2008 What would the regular expression \\S+?@\\S+' match?", "options": {"A": "d@uct.ac.za", "B": "From", "C": "marquard@uct", "D": "\\@\\", "E": "stephen.marquard@uct.ac.za"}, "answers": ["E"], "explanation": "", "slide_img": "images/q_2228_slide_1795876286147.jpg", "note_img": "images/q_2228_note_1795876286147.jpg"}, {"id": 52, "subject": "APO201c", "topic": "📜 Incoterms, Chứng từ vận tải (B/L) & Hải quan", "question": "In this Python code, which line actually reads the data? import socket mysock = socket.socket(socket.AF_INET, socket. SOCK_STREAM) mysock.connect(('data.pr4e.org’, 80)) cmd = 'GET http://data.pr4e.org/romeo.txt HTTP/1.0\\n\\n'.encode() mysock.send(cmd) while True: data = mysock.recv(512) if (len(data) < 1): break print(data.decode()) mysock.close()", "options": {"A": "mysock.recv()", "B": "socket.socket()", "C": "mysock.close()", "D": "mysock.connect() Pa : 0", "E": "mysock.send()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2229_slide_1795876287851.jpg", "note_img": "images/q_2229_note_1795876287851.jpg"}, {"id": 53, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In this XML, which are the \"complex elements\"? <people> <person> <name>Chuck</name> <phone>303 4456</phone> </person> <person> <name>Noah</name> <phone>622 7421</phone> </person> </people>", "options": {"A": "phone", "B": "person", "C": "name", "D": "Noah", "E": "people"}, "answers": ["B", "E"], "explanation": "", "slide_img": "images/q_2230_slide_1795876289397.jpg", "note_img": "images/q_2230_note_1795876289397.jpg"}, {"id": 54, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In the following XML, which are attributes? <person> <name>Chuck</name> <phone type=\"intl\"> +1 734 303 4456 </phone> <email hide=\"yes” /> </person>", "options": {"A": "type", "B": "person", "C": "name", "D": "hide", "E": "email"}, "answers": ["A", "D"], "explanation": "", "slide_img": "images/q_2231_slide_1795876290831.jpg", "note_img": "images/q_2231_note_1795876290831.jpg"}, {"id": 55, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "If the following JSON were parsed and put into the variable x, what Python code would extract \"Leah Culver\" from the JSON? \"users\": [ \"status\": { “text\": “@jazzychad | just bought one ___.\", \"location\": \"San Francisco, California\", \"screen_name\": \"leahculver\", \"name\": “Leah Culver\"", "options": {"A": "x[\"name\"]", "B": "x(\"users\"][0][\"name\"}", "C": "x(0][\"name\"]", "D": "x->name oO) . .", "E": "x[\"users\")][\"name\"]"}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2232_slide_1795876292554.jpg", "note_img": "images/q_2232_note_1795876292554.jpg"}, {"id": 56, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In the following XML, which node is the parent node of node e? <a> <b>X</b> <c> <d>Y</d> <e>Z</e> </c> </a>", "options": {"A": "c", "B": "e", "C": "a", "D": "b"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2233_slide_1795876294124.jpg", "note_img": "images/q_2233_note_1795876294124.jpg"}, {"id": 57, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Looking at the following XML, what text value would we find at path \"/a/c/e\"? <a> <b>X</b> <c> <d>Y</d> <e>Z</e> </c> </a>", "options": {"A": "Z", "B": "Y", "C": "a", "D": "b", "E": "e"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2234_slide_1795876295744.jpg", "note_img": "images/q_2234_note_1795876295744.jpg"}, {"id": 58, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the method used to parse a string containing JSON data so that you can work with the data in Python?", "options": {"A": "json.connect()", "B": "json.parse()", "C": "json.loads()", "D": "json.read()"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2235_slide_1795876298097.jpg", "note_img": "images/q_2235_note_1795876298097.jpg"}, {"id": 59, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What library call do you make to append properly encoded parameters to the end of a URL like the following: http://maps.googleapis.com/maps/api/geocode/json?sensor=false&address=Ann+Arbor%2C+MI", "options": {"A": "re.matcnh()", "B": "urllib.uricat()", "C": "urllib.parse.urlencode()", "D": "re.encode()"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2236_slide_1795876299714.jpg", "note_img": "images/q_2236_note_1795876299714.jpg"}, {"id": 60, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What Python package is used to parse XML?", "options": {"A": "System.Xmi.Ling", "B": "DOMDocument", "C": "xml.etree.ElementTree", "D": "xml.bind. JAXBContext"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2237_slide_1795876301395.jpg", "note_img": "images/q_2237_note_1795876301395.jpg"}, {"id": 61, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which regex flag would you use with functions like re.search to make the pattern case-insensitive?", "options": {"A": "re.|GNORECASE (or re.!)", "B": "re.MULTILINE (or re.M)", "C": "re.DOTALL (or re.S)", "D": "re.CASESENSITIVE"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2238_slide_1795876303070.jpg", "note_img": "images/q_2238_note_1795876303070.jpg"}, {"id": 62, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which method would you use to replace all NaN (missing) values in a DataFrame with a specific value?", "options": {"A": "fillna()", "B": "dropna()", "C": "isnull()", "D": "replace_na()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2239_slide_1795876304693.jpg", "note_img": "images/q_2239_note_1795876304693.jpg"}, {"id": 63, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which method in a Python class is automatically called when you create a new instance of that class?", "options": {"A": "init()", "B": "str()", "C": "name()", "D": "del()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2240_slide_1795876306312.jpg", "note_img": "images/q_2240_note_1795876306312.jpg"}, {"id": 64, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which method would you use to replace all NaN (missing) values in a DataFrame with a specific value?", "options": {"A": "fillna()", "B": "dropna()", "C": "isnull()", "D": "replace_na()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2241_slide_1795876307965.jpg", "note_img": "images/q_2241_note_1795876307965.jpg"}, {"id": 65, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When configuring program settings using a YAML file in Python, which method is used to load the YAML content? yaml.read_file() yaml|.get_data() yaml.safe_load() yaml.load_content()", "options": {}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2242_slide_1795876309555.jpg", "note_img": "images/q_2242_note_1795876309555.jpg"}, {"id": 66, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When reading data across the network (i.e. from a URL) in Python 3, what method must be used to convert it to the internal format used by strings?", "options": {"A": "decode()", "B": "find()", "C": "trim() Dencode()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2243_slide_1795876311194.jpg", "note_img": "images/q_2243_note_1795876311194.jpg"}, {"id": 67, "subject": "APO201c", "topic": "🔒 Bảo mật mạng, AAA, ACL & VPN", "question": "When using Python's Turtle library to draw a circle, which Turtle method is primarily used to specify the radius of the circle?", "options": {"A": "circle()", "B": "penup()", "C": "begin_fill()", "D": "forward()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2244_slide_1795876312836.jpg", "note_img": "images/q_2244_note_1795876312836.jpg"}, {"id": 68, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When applying basic filtering techniques to clean a dataset in Python, which of the following functions would you use to remove duplicate entries from a DataFrame?", "options": {"A": "drop_duplicates()", "B": "dropna()", "C": "set_index()", "D": "sort_values()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2245_slide_1795876314433.jpg", "note_img": "images/q_2245_note_1795876314433.jpg"}, {"id": 69, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "How can you determine the number of available CPUs in a system using Python?", "options": {"A": "By using the os.cpu_count() function.", "B": "By using the multiprocessing.cpu_count() function.", "C": "By using the psutil.cpu_count() function.", "D": "By using the cpu_info() function."}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2246_slide_1795876316064.jpg", "note_img": "images/q_2246_note_1795876316064.jpg"}, {"id": 70, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "eS In Python 3.7+, which function can be used to run an asyncio coroutine (starting an event loop until it finishes)?", "options": {"A": "asyncio.run(coro)", "B": "asyncio.start(coro)", "C": "loop.run(coro)", "D": "thread.run(coro)"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2247_slide_1795876317833.jpg", "note_img": "images/q_2247_note_1795876317833.jpg"}, {"id": 71, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Once you create a Thread object, which method do you call to actually start the new thread?", "options": {"A": "start()", "B": "run(}", "C": "begin()", "D": "init()"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2248_slide_1795876319510.jpg", "note_img": "images/q_2248_note_1795876319510.jpg"}, {"id": 72, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "UTF-128", "B": "UTF-8", "C": "UTF-32", "D": "UTF-64", "E": "UTF-16"}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2249_slide_1795876322044.jpg", "note_img": "images/q_2249_note_1795876322044.jpg"}, {"id": 73, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the \"wild card\" character in a regular expression (i.e., the character that matches any character)?", "options": {"A": "+", "B": "*", "C": "*", "D": "$", "E": ".", "F": "?"}, "answers": ["E"], "explanation": "", "slide_img": "images/q_2250_slide_1795876324403.jpg", "note_img": "images/q_2250_note_1795876324403.jpg"}, {"id": 74, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the type of the return value of the re.findall() method?", "options": {"A": "A single character", "B": "An integer", "C": "A list of strings", "D": "A boolean", "E": "A string"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2251_slide_1795876326018.jpg", "note_img": "images/q_2251_note_1795876326018.jpg"}, {"id": 75, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What does the \"H\" of HTTP stand for?", "options": {"A": "Hyperspeed", "B": "wHolistic", "C": "HyperText", "D": "Simple", "E": "Manual"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2252_slide_1795876327624.jpg", "note_img": "images/q_2252_note_1795876327624.jpg"}, {"id": 76, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What character do you add to the \"+\" or \"*\" to indicate that the match is to be done in a non-greedy manner?", "options": {"A": "?", "B": "$", "C": "++", "D": ".*", "E": "\\g"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2253_slide_1795876329331.jpg", "note_img": "images/q_2253_note_1795876329331.jpg"}, {"id": 77, "subject": "APO201c", "topic": "🌳 Cấu trúc Cây (Binary Tree, BST, AVL, Heap)", "question": "What word does the following sequence of numbers represent in ASCII: 108, 105, 110, 101", "options": {"A": "line", "B": "func", "C": "lost", "D": "tree", "E": "ping"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2254_slide_1795876330863.jpg", "note_img": "images/q_2254_note_1795876330863.jpg"}, {"id": 78, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Sooo What do we call it when a browser uses the HTTP protocol to load a file or page from a server and display it in the browser?", "options": {"A": "The Request/Response Cycle", "B": "IMAP", "C": "Internet Protocol (IP)", "D": "DECNET", "E": "SMTP ER"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2255_slide_1795876332630.jpg", "note_img": "images/q_2255_note_1795876332630.jpg"}, {"id": 79, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "What must you do in Python before opening a socket?", "options": {"A": "_socket = true", "B": "import tcp-socket", "C": "open socket", "D": "import tcp", "E": "import socket"}, "answers": ["E"], "explanation": "", "slide_img": "images/q_2256_slide_1795876334343.jpg", "note_img": "images/q_2256_note_1795876334343.jpg"}, {"id": 80, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which organization publishes Internet Protocol Standards?", "options": {"A": "IMS", "B": "LDAP", "C": "IETF", "D": "SIFA", "E": "SCORM"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2257_slide_1795876335959.jpg", "note_img": "images/q_2257_note_1795876335959.jpg"}, {"id": 81, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee Which of the following is most like an open socket in an application?", "options": {"A": "An \"in-progress\" phone conversation", "B": "Fiber optic cables", "C": "The wheels on an automobile", "D": "The chain on a bicycle", "E": "The ringer on a telephone"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2258_slide_1795876337730.jpg", "note_img": "images/q_2258_note_1795876337730.jpg"}, {"id": 82, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which Python module provides classes to create separate processes (allowing code to run in parallel on multiple CPUs)?", "options": {"A": "multiprocessing", "B": "threading", "C": "concurrent", "D": "subprocess"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2259_slide_1795876339330.jpg", "note_img": "images/q_2259_note_1795876339330.jpg"}, {"id": 83, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following Python libraries is commonly used for data visualization?", "options": {"A": "Matplotlib", "B": "Pandas", "C": "NumPy", "D": "Scikit-learn"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2260_slide_1795876340911.jpg", "note_img": "images/q_2260_note_1795876340911.jpg"}, {"id": 84, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of these is NOT a benefit of using OOP in programming?", "options": {"A": "Code reusability", "B": "Modularity of code", "C": "Easier maintenance", "D": "Slower execution of programs"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2261_slide_1795876342473.jpg", "note_img": "images/q_2261_note_1795876342473.jpg"}, {"id": 85, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which Python library is commonly used alongside Matplotlib for data manipulation?", "options": {"A": "Pandas", "B": "NumPy", "C": "Seaborn", "D": "SciPy"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2262_slide_1795876344043.jpg", "note_img": "images/q_2262_note_1795876344043.jpg"}, {"id": 86, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "————————E———————eeoeeeroore Which of the following is one of the fundamental principles of Object Oriented Programming (OOP)?", "options": {"A": "Encapsulation", "B": "Compilation", "C": "Recursion", "D": "Mutation"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2263_slide_1795876345706.jpg", "note_img": "images/q_2263_note_1795876345706.jpg"}, {"id": 87, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which keyword is used inside an async function to pause execution until another coroutine completes?", "options": {"A": "await", "B": "async", "C": "yield", "D": "sleep"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2264_slide_1795876347308.jpg", "note_img": "images/q_2264_note_1795876347308.jpg"}, {"id": 88, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which built-in Python library is commonly used for creating GUI applications?", "options": {"A": "Tkinter", "B": "NumPy", "C": "Requests", "D": "Matplotlib"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2265_slide_1795876348876.jpg", "note_img": "images/q_2265_note_1795876348876.jpg"}, {"id": 89, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee Which library is commonly used alongside pandas for numerical computations and array operations?", "options": {"A": "NumPy", "B": "Tkinter", "C": "JSON", "D": "PIL Sn"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2266_slide_1795876350590.jpg", "note_img": "images/q_2266_note_1795876350590.jpg"}, {"id": 90, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "————$——$———$— A Which Python module provides the Thread class for creating new threads?", "options": {"A": "threading", "B": "multiprocessing", "C": "asyncio", "D": "os"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2267_slide_1795876352403.jpg", "note_img": "images/q_2267_note_1795876352403.jpg"}, {"id": 91, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which Tkinter geometry manager allows you to arrange widgets in a tabular (row and column) format?", "options": {"A": "grid", "B": "table", "C": "place", "D": "align"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2268_slide_1795876354017.jpg", "note_img": "images/q_2268_note_1795876354017.jpg"}, {"id": 92, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which Python library is used to handle compressed JSON datasets without unzipping?", "options": {"A": "gzip", "B": "pandas", "C": "xml", "D": "tkinter"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2269_slide_1795876355574.jpg", "note_img": "images/q_2269_note_1795876355574.jpg"}, {"id": 93, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "OCS Which widget class creates a clickable button in a Tkinter interface?", "options": {"A": "Button", "B": "Label", "C": "Frame", "D": "Canvas cc"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2270_slide_1795876357228.jpg", "note_img": "images/q_2270_note_1795876357228.jpg"}, {"id": 94, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which HTTP header tells the browser the kind of document that is being returned?", "options": {"A": "Document-Type:", "B": "ETag:", "C": "HTML-Document:", "D": "Metadata:", "E": "Content-Type:"}, "answers": ["E"], "explanation": "", "slide_img": "images/q_2271_slide_1795876358824.jpg", "note_img": "images/q_2271_note_1795876358824.jpg"}, {"id": 95, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "How are strings stored internally in Python 3?", "options": {"A": "UTF-8", "B": "Byte Code", "C": "ASCII", "D": "EBCDIC", "E": "Unicode"}, "answers": ["E"], "explanation": "", "slide_img": "images/q_2272_slide_1795876360378.jpg", "note_img": "images/q_2272_note_1795876360378.jpg"}, {"id": 96, "subject": "APO201c", "topic": "📜 Incoterms, Chứng từ vận tải (B/L) & Hải quan", "question": "Neen ee How do you correctly import the Tkinter module in a Python 3 program?", "options": {"A": "import tkinter", "B": "import Tkinter", "C": "from tkinter import gui", "D": "import tkinter.gui"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2273_slide_1795876362061.jpg", "note_img": "images/q_2273_note_1795876362061.jpg"}, {"id": 97, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Who is credited with the REST approach to web services?", "options": {"A": "Bjarne Stroustrup", "B": "Vint Cerf", "C": "Leonard Kleinrock", "D": "Roy Fielding", "E": "Daphne Koller"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2274_slide_1795876363666.jpg", "note_img": "images/q_2274_note_1795876363666.jpg"}, {"id": 98, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee In a regular expression, what does the escape sequence \\d match?", "options": {"A": "Any digit character (0-9)", "B": "Any letter character", "C": "A whitespace character", "D": "A literal 'd' character ee SSSSSSSS....._________..aa__.2.550 QQ QQ"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2275_slide_1795876365461.jpg", "note_img": "images/q_2275_note_1795876365461.jpg"}, {"id": 99, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "If you were building an XML Schema and wanted to limit the values allowed in an xs:string field to only those in a particular list, what XML tag would you use in your XML Schema definition?", "options": {"A": "xs:sequence", "B": "xs:complexType", "C": "xs:enumeration", "D": "xs:element", "E": "maxOccurs"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2276_slide_1795876367158.jpg", "note_img": "images/q_2276_note_1795876367158.jpg"}, {"id": 100, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In regex syntax, what does the dot (.) metacharacter represent?", "options": {"A": "Any character except a newline", "B": "A literal dot character", "C": "Any digit", "D": "The start of a line"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2277_slide_1795876368747.jpg", "note_img": "images/q_2277_note_1795876368747.jpg"}, {"id": 101, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "To prevent multiple threads from modifying a shared variable at the same time, which object from the threading module can you use?", "options": {"A": "Lock", "B": "Thread", "C": "Timer", "D": "Event"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2278_slide_1795876370387.jpg", "note_img": "images/q_2278_note_1795876370387.jpg"}, {"id": 102, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which Python module is commonly used to make HTTP requests and handle responses?", "options": {"A": "urllib", "B": "os", "C": "sys", "D": "math Vi"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2279_slide_1795876371931.jpg", "note_img": "images/q_2279_note_1795876371931.jpg"}, {"id": 103, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which pandas function would you use to read data from a CSV file into a DataFrame?", "options": {"A": "pd.read_csv(‘filename.csv’)", "B": "pd.load_csv(‘filename.csv’)", "C": "pd.open(‘filename.csv’)", "D": "pd_read (‘filename.csv')"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2280_slide_1795876373502.jpg", "note_img": "images/q_2280_note_1795876373502.jpg"}, {"id": 104, "subject": "APO201c", "topic": "🧱 Phòng thủ mạng (Firewall, IDS/IPS, Endpoint)", "question": "When accessing data from a web API, which of the following HTTP methods is typically used to retrieve data?", "options": {"A": "POST", "B": "DELETE", "C": "GET", "D": "PATCH"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2281_slide_1795876375110.jpg", "note_img": "images/q_2281_note_1795876375110.jpg"}, {"id": 105, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What does GUI stand for in the context of computer applications?", "options": {"A": "Graphical User Interface", "B": "Global Unique Identifier", "C": "General User Interaction", "D": "Graphical Unified Integration"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2282_slide_1795876376758.jpg", "note_img": "images/q_2282_note_1795876376758.jpg"}, {"id": 106, "subject": "APO201c", "topic": "⏱️ Đệ quy, Độ phức tạp thuật toán (Big-O) & Python", "question": "Which keyword is used to define a class in Python?", "options": {"A": "class", "B": "def", "C": "create", "D": "new \\Z"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2283_slide_1795876378419.jpg", "note_img": "images/q_2283_note_1795876378419.jpg"}, {"id": 107, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the primary purpose of inheritance in object-oriented programming?", "options": {"A": "To allow objects to be created with the new keyword", "B": "To enable code reusability and create a hierarchical class structure", "C": "To increase the performance of a program by compiling classes together", "D": "To protect class properties and restrict access to unauthorized methods"}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2284_slide_1795876380825.jpg", "note_img": "images/q_2284_note_1795876380825.jpg"}, {"id": 108, "subject": "APO201c", "topic": "🔐 Mật mã học (Cryptography), PKI & Hashing", "question": "What is the purpose of XML schemas in data validation?", "options": {"A": "To ensure data follows a specific structure and type constraints", "B": "To dictate how XML data should be styled", "C": "To encrypt XML data for secure transmission", "D": "To compress XML data for efficient storage"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2285_slide_1795876382509.jpg", "note_img": "images/q_2285_note_1795876382509.jpg"}, {"id": 109, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the advantage of using Jupyter Notebook for Python programming in data science?", "options": {"A": "Interactive environment supporting visualizations and code execution", "B": "Ability to open CSV files directly", "C": "Support for Java programming", "D": "Managing data storage effectively"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2286_slide_1795876384266.jpg", "note_img": "images/q_2286_note_1795876384266.jpg"}, {"id": 110, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "What is a primary advantage of using object-oriented programming (OOP) over procedural programming?", "options": {"A": "Encapsulation of data and functions into objects", "B": "Reusability of code through functions", "C": "Inheritance of properties from other classes", "D": "Data hiding from external access"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2287_slide_1795876385878.jpg", "note_img": "images/q_2287_note_1795876385878.jpg"}, {"id": 111, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is a primary advantage of JSON over XML in data interchange?", "options": {"A": "JSON has a more concise syntax, making it smaller in size.", "B": "JSON is easier to read and manipulate using JavaScript.", "C": "JSON is simpler and easier to use, leading to quicker data interchange.", "D": "JSON is more widely supported by web services."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2288_slide_1795876387566.jpg", "note_img": "images/q_2288_note_1795876387566.jpg"}, {"id": 112, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the role of the starmap method in a multiprocessing pool?", "options": {"A": "It maps a function over a list of arguments using argument unpacking.", "B": "It creates a pool of threads for concurrent execution", "C": "It schedules tasks to be executed in the background.", "D": "It automatically optimizes CPU usage for intensive tasks."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2289_slide_1795876389302.jpg", "note_img": "images/q_2289_note_1795876389302.jpg"}, {"id": 113, "subject": "APO201c", "topic": "🧮 Đại số quan hệ & Mô hình quan hệ (Relational Algebra)", "question": "eee SS SS SS SSS SSS SS SSS SSS SS SS S SsSSsSsSss—sonmnano What is an important aspect of an Application Layer protocol like HTTP?", "options": {"A": "How much memory does the server need to serve requests?", "B": "How long do we wait before packets are retransmitted?", "C": "What is the IP address for a domain like www.dr-chuck.com?", "D": "Which application talks first? The client or server? Le a"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2290_slide_1795876391061.jpg", "note_img": "images/q_2290_note_1795876391061.jpg"}, {"id": 114, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "They enhance debugging capabilities", "B": "They improve the readability of SQL queries", "C": "They provide better error messages", "D": "They automate the acquisition and release of locks"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2291_slide_1795876392876.jpg", "note_img": "images/q_2291_note_1795876392876.jpg"}, {"id": 115, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the primary role of the event loop in Python's async 10?", "options": {"A": "To schedule and manage the execution of asynchronous tasks", "B": "To handle inter-process communication", "C": "To manage system memory allocation", "D": "To create new threads for parallel execution"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2292_slide_1795876394502.jpg", "note_img": "images/q_2292_note_1795876394502.jpg"}, {"id": 116, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the role of the ‘super’ method in Python's object-oriented programming?", "options": {"A": "To create a new thread", "B": "To call a method from the parent class", "C": "To handle exceptions", "D": "To manage local environment variables"}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2293_slide_1795876396162.jpg", "note_img": "images/q_2293_note_1795876396162.jpg"}, {"id": 117, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "EEE _—_________________E__ What does the \"[0-9]+\" match in a regular expression?", "options": {"A": "One or more digits", "B": "Several digits followed by a plus sign", "C": "Zero or more digits", "D": "Any number of digits at the beginning of a line", "E": "Any mathematical expression SEER RRR"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2294_slide_1795876397979.jpg", "note_img": "images/q_2294_note_1795876397979.jpg"}, {"id": 118, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "oo What should you check before scraping a web site?", "options": {"A": "That the web site supports the HTTP GET command", "B": "That the web site returns HTML for all pages", "C": "That the web site allows scraping", "D": "That the web site only has links within the same site"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2295_slide_1795876399883.jpg", "note_img": "images/q_2295_note_1795876399883.jpg"}, {"id": 119, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What historical context led to the development of the REST architectural style?", "options": {"A": "The need to improve scripting languages for web use", "B": "The demand for more interactive web applications", "C": "The need for scalable and efficient web systems", "D": "The requirement for enhanced database interactions"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2296_slide_1795876401540.jpg", "note_img": "images/q_2296_note_1795876401540.jpg"}, {"id": 120, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What will the ‘$' regular expression match?", "options": {"A": "The end of a line", "B": "A new line at the end of a line", "C": "A dollar sign", "D": "The beginning of a line", "E": "An empty line"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2297_slide_1795876403113.jpg", "note_img": "images/q_2297_note_1795876403113.jpg"}, {"id": 121, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What does the regex pattern “abc$ match?", "options": {"A": "The string ‘abc' exactly", "B": "‘abc' at the beginning of a line", "C": "'abc' at the end of a line", "D": "Any string that contains 'abc' anywhere"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2298_slide_1795876404766.jpg", "note_img": "images/q_2298_note_1795876404766.jpg"}, {"id": 122, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What does a data product strategy typically include?", "options": {"A": "A clear plan defining the problem, required data, value creation, and implementation approach", "B": "Only a list of which programming languages and tools will be used", "C": "Trial-and-error analysis without specific goals", "D": "Technical details but no consideration of the business problem"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2299_slide_1795876406420.jpg", "note_img": "images/q_2299_note_1795876406420.jpg"}, {"id": 123, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "Which of the following is most similar to a TCP port number?", "options": {"A": "A telephone extension", "B": "The GPS coordinates of a building", "C": "A street number in an address", "D": "A telephone number", "E": "The distance between two locations"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2300_slide_1795876408020.jpg", "note_img": "images/q_2300_note_1795876408020.jpg"}, {"id": 124, "subject": "APO201c", "topic": "🗺️ Mô hình thực thể kết hợp (ERD, EER & Thiết kế CSDL)", "question": "Le a Which of the following statements about OOP in Python is FALSE?", "options": {"A": "A class can inherit from several parents", "B": "Instance methods start with 'self' parameter", "C": "Double underscore makes an attribute private", "D": "Python cannot perform polymorphic behavior"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2301_slide_1795876409769.jpg", "note_img": "images/q_2301_note_1795876409769.jpg"}, {"id": 125, "subject": "APO201c", "topic": "🗺️ Mô hình thực thể kết hợp (ERD, EER & Thiết kế CSDL)", "question": "Which of the following best describes a setter method in Python?", "options": {"A": "Amethod for deleting an object's attributes", "B": "A method for setting the value of a private attribute in an object", "C": "Amethod that executes code when an object is called", "D": "A method for retrieving the value of an object's attribute"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2302_slide_1795876411408.jpg", "note_img": "images/q_2302_note_1795876411408.jpg"}, {"id": 126, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee Which approach helps bypass the GIL to fully utilize multiple CPU cores for CPU-bound tasks in Python?", "options": {"A": "Using multiple processes", "B": "Using multiple threads", "C": "Using asyncio with many coroutines", "D": "There is no way to utilize multiple cores in Python —oOororererwooaaesesesouuwosaeo57VaJ/x“ov7V3S\\nVs$55“‘so7o;7S~573S~cV7]S~; 7 Ss J SS ;S3S_V\\~<“vW\"os573S oo TS)sv3<Sq7 Se S So"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2303_slide_1795876413124.jpg", "note_img": "images/q_2303_note_1795876413124.jpg"}, {"id": 127, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which kind of task typically benefits most from multi-threading in Python?", "options": {"A": "l/O-bound tasks that spend time waiting", "B": "CPU-bound tasks that do heavy computations", "C": "Any task will always benefit equally", "D": "No tasks benefit from multi-threading in Python"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2304_slide_1795876414771.jpg", "note_img": "images/q_2304_note_1795876414771.jpg"}, {"id": 128, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When using Python's threading module, what is one primary reason to implement a timeout mechanism for workers?", "options": {"A": "To ensure all threads start simultaneously", "B": "To minimize memory usage", "C": "To prevent workers from hanging indefinitely", "D": "To increase the speed of data processing"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2305_slide_1795876416437.jpg", "note_img": "images/q_2305_note_1795876416437.jpg"}, {"id": 129, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When creating an Employee class in Python, which of the following is essential for defining the Employee's attributes when an object is instantiated?", "options": {"A": "The str method", "B": "The init method", "C": "The del method", "D": "The repr method"}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2306_slide_1795876418092.jpg", "note_img": "images/q_2306_note_1795876418092.jpg"}, {"id": 130, "subject": "APO201c", "topic": "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu", "question": "$I Why is the standardization process important in web development?", "options": {"A": "To achieve faster web development processes", "B": "To reduce the need for extensive debugging", "C": "To ensure consistency and interoperability", "D": "To enhance security features of web applications REE"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2307_slide_1795876419974.jpg", "note_img": "images/q_2307_note_1795876419974.jpg"}, {"id": 131, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Why is it important to use a virtual environment when managing dependencies for a project?", "options": {"A": "To enhance the performance of SQL queries", "B": "To isolate project-specific dependencies and avoid conflicts", "C": "To simplify the implementation of threading", "D": "To improve the readability of YAML files"}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2308_slide_1795876421609.jpg", "note_img": "images/q_2308_note_1795876421609.jpg"}, {"id": 132, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In which scenario will using multiple Python threads likely NOT speed up the program?", "options": {"A": "Performing a CPU-heavy calculation due to the GIL", "B": "Waiting for multiple web requests to return (network I/O)", "C": "Reading and writing files concurrently (I/O operations)", "D": "Handling many client connections in a web server (|/O-bound)"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2309_slide_1795876423392.jpg", "note_img": "images/q_2309_note_1795876423392.jpg"}, {"id": 133, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "If class Animal has a method make_sound() and class Dog inherits from Animal without overriding make_sound(), what happens when calling make_sound() on a Dog instance?", "options": {"A": "It will call the Animal class's make_sound() method", "B": "It will result in an error since Dog doesn't define make_sound()", "C": "It will call an empty default method with no output", "D": "It will call a random method from Dog"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2310_slide_1795876425140.jpg", "note_img": "images/q_2310_note_1795876425140.jpg"}, {"id": 134, "subject": "APO201c", "topic": "⏱️ Đệ quy, Độ phức tạp thuật toán (Big-O) & Python", "question": "In Object-Oriented Programming, how do you instantiate a new object from a class in Python? Consider the following class definition: class Car: def init(self, make, model): self. make = make self.model = model", "options": {"A": "car_instance = Car(\"Toyota”, \"Corolla\")", "B": "car_instance = [\"Toyota”, “Corolla”", "C": "car_instance = {\"make\": \"Toyota\", \"model\": “Corolla’}", "D": "car_instance = Car.make(“Toyota\", “Corolla”)"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2311_slide_1795876426905.jpg", "note_img": "images/q_2311_note_1795876426905.jpg"}, {"id": 135, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the effect of adding a ‘?' after a regex quantifier (like in .*?)?", "options": {"A": "It makes the quantifier non-greedy", "B": "It makes the quantifier more greedy", "C": "It makes the previous character optional", "D": "It has no effect; ‘?' is ignored in this context"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2312_slide_1795876428551.jpg", "note_img": "images/q_2312_note_1795876428551.jpg"}, {"id": 136, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In the context of Python programming, what does the ‘describe’ function in Pandas do?", "options": {"A": "Generates descriptive statistics of a dataset", "B": "Summarizes and merges multiple datasets", "C": "Creates visual summaries of the data", "D": "Cleans the data by removing NaN values"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2313_slide_1795876430229.jpg", "note_img": "images/q_2313_note_1795876430229.jpg"}, {"id": 137, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When combining multiprocessing with asynchronous programming in Python, what is a crucial aspect to consider?", "options": {"A": "Ensuring that event loops are not shared between processes", "B": "Using multiprocessing to create new coroutines within each process.", "C": "Running a single, global event loop for all processes.", "D": "Scheduling tasks across processes without using event loops."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2314_slide_1795876431888.jpg", "note_img": "images/q_2314_note_1795876431888.jpg"}, {"id": 138, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the primary benefit of using threading over multiprocessing when monitoring CPU usage?", "options": {"A": "Threading has lower memory overhead than multiprocessing.", "B": "Threading automatically manages CPU load balancing.", "C": "Threading can utilize multiple CPU cores simultaneously.", "D": "Threading provides built-in tools for CPU usage monitoring."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2315_slide_1795876433579.jpg", "note_img": "images/q_2315_note_1795876433579.jpg"}, {"id": 139, "subject": "APO201c", "topic": "🧱 Phòng thủ mạng (Firewall, IDS/IPS, Endpoint)", "question": "When setting up a Jupyter Notebook environment, which of the following steps is essential for ensuring Python code execution?", "options": {"A": "Installing Python on your system", "B": "Enabling Markdown in Jupyter", "C": "Creating a virtual environment for Jupyter", "D": "Configuring firewall settings for Jupyter"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2316_slide_1795876435253.jpg", "note_img": "images/q_2316_note_1795876435253.jpg"}, {"id": 140, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the primary benefit of using classes in object-oriented programming?", "options": {"A": "Encapsulating data and behavior into a single unit", "B": "Automatically improving program execution speed", "C": "Replacing the need for functions", "D": "Managing memory allocation efficiently"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2317_slide_1795876436999.jpg", "note_img": "images/q_2317_note_1795876436999.jpg"}, {"id": 141, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "Ease of use", "B": "It is a standard library", "C": "Included with Python, no additional installation needed", "D": "Cross-platform compatibility"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2318_slide_1795876438685.jpg", "note_img": "images/q_2318_note_1795876438685.jpg"}, {"id": 142, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee What is a key characteristic of asynchronous for loops in Python?", "options": {"A": "They iterate over elements without blocking the event loop.", "B": "They simplify code complexity through implicit threading.", "C": "They can be seamlessly integrated with standard for loops.", "D": "They efficiently handle large datasets in memory."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2319_slide_1795876440524.jpg", "note_img": "images/q_2319_note_1795876440524.jpg"}, {"id": 143, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "eS Which command is used to install a package in Jupyter Notebook using Bash?", "options": {"A": "pip install <package-name>", "B": "install <package-name>", "C": "!pip install <package-name>", "D": "apt-get install <package-name>"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2320_slide_1795876442349.jpg", "note_img": "images/q_2320_note_1795876442349.jpg"}, {"id": 144, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is a key difference between a thread and a process?", "options": {"A": "Threads share the same memory space of their parent process, whereas processes have separate memory spaces", "B": "Threads can run on multiple machines, processes cannot", "C": "Starting a thread uses more system resources than starting a process", "D": "Processes share variables by default, threads do not"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2321_slide_1795876498925.jpg", "note_img": "images/q_2321_note_1795876498925.jpg"}, {"id": 145, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Python application?", "options": {"A": "To configure the workers based on specific tasks defined in the YAML file.", "B": "To improve the performance of the application through static configurations.", "C": "To ensure the application runs without any errors in the code", "D": "To maintain uniform functionality across different worker classes."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2322_slide_1795876500700.jpg", "note_img": "images/q_2322_note_1795876500700.jpg"}, {"id": 146, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the primary benefit of using the JSON format for data extraction and structuring?", "options": {"A": "JSON is both human-readable and machine-readable, facilitating data interchange.", "B": "JSON can be directly converted to XML.", "C": "JSON allows for faster data processing.", "D": "JSON can represent more complex data structures than other formats."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2323_slide_1795876502489.jpg", "note_img": "images/q_2323_note_1795876502489.jpg"}, {"id": 147, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is a potential impact of removing too many entries during the data filtering process?", "options": {"A": "It may lead to a loss of valuable information, affecting representativeness", "B": "It increases the dataset size, leading to storage issues.", "C": "It always improves the quality of the dataset by removing errors.", "D": "It makes data analysis faster by simplifying the dataset"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2324_slide_1795876504175.jpg", "note_img": "images/q_2324_note_1795876504175.jpg"}, {"id": 148, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee What is one key difference between an HTTP GET request and a POST request?", "options": {"A": "GET is typically used to retrieve data, whereas POST is used to send data like form submissions", "B": "GET requests are encrypted but POST requests are not", "C": "POST requests cannot send data to the server", "D": "There is no difference; they are the same —oOororererwooaaesesesouuwosaeo57VaJ/x“ov7V3S\\nVs$55“‘so7o;7S~573S~cV7]S~; 7 Ss J SS ;S3S_V\\~<“vW\"os573S oo TS)sv3<Sq7 Se S So"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2325_slide_1795876505957.jpg", "note_img": "images/q_2325_note_1795876505957.jpg"}, {"id": 149, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the purpose of the ‘command’ option when creating a Tkinter Button?", "options": {"A": "To specify the function to execute when the button is clicked", "B": "To set the text displayed on the button", "C": "To change the color of the button when clicked", "D": "It has no purpose in Tkinter"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2326_slide_1795876507672.jpg", "note_img": "images/q_2326_note_1795876507672.jpg"}, {"id": 150, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "Handling diverse class objects via a shared interface through method overriding", "B": "Permitting variables to alter their data type after initialization", "C": "Defining several constructors within a single class structure", "D": "Employing numerous iterative loops across program logic Se"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2327_slide_1795876509402.jpg", "note_img": "images/q_2327_note_1795876509402.jpg"}, {"id": 151, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is one key difference between a data product and a one-time static report?", "options": {"A": "A data product updates or interacts with users, while a report is a fixed snapshot", "B": "There is no real difference; data product is just a buzzword for a report", "C": "A data product is a physical tool, but a report is on paper", "D": "Static reports always have visuals but data products never do"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2328_slide_1795876511053.jpg", "note_img": "images/q_2328_note_1795876511053.jpg"}, {"id": 152, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is one advantage of a Service Oriented Architecture?", "options": {"A": "Standalone applications start more quickly", "B": "When one part of an application is updated, all parts of the application must also be updated", "C": "An application can be developed that makes use of data provided by other organizations"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2329_slide_1795876512681.jpg", "note_img": "images/q_2329_note_1795876512681.jpg"}, {"id": 153, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is a potential drawback of using code generated by Al without manual review?", "options": {"A": "The Al-generated code might contain errors or not handle certain edge cases properly", "B": "The Al-generated code will always run extremely slowly", "C": "Al always writes code in the wrong programming language", "D": "There are no drawbacks; Al-generated code is always perfect"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2330_slide_1795876514363.jpg", "note_img": "images/q_2330_note_1795876514363.jpg"}, {"id": 154, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "——_eaeEeococ0mnstscvc—\"'_ CO OO eeEeEeEeEeaseeeeee_aaeeeeeeeee_a_ae==seeeamawsseeeeeee_eww‘wwswe_=al_l_a What is a good time zone to use when computers are exchanging data over APIs?", "options": {"A": "Universal Time / GMT", "B": "The local time zone of the sending computer", "C": "The local time zone of the sending computer without daylight savings time", "D": "The local time zone of the receiving computer"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2331_slide_1795876516107.jpg", "note_img": "images/q_2331_note_1795876516107.jpg"}, {"id": 155, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the purpose of XML Schema?", "options": {"A": "To establish a contract as to what is valid XML", "B": "To compute SHA1 checksums on data to make sure it is not modified in transit", "C": "A Python program to transform XML files", "D": "To transfer XML data reliably during network outages"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2332_slide_1795876517724.jpg", "note_img": "images/q_2332_note_1795876517724.jpg"}, {"id": 156, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the main difference between re.search() and re.findall() in Python?", "options": {"A": "re.search returns only the first occurrence as a Match object. whereas re.findall returns all occurrences as a list of strings", "B": "re.search is case-insensitive by default, re.findall is case-sensitive", "C": "re.search only matches at the beginning of the string, re.findall can match anywhere", "D": "There is no difference; they are aliases of each other"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2333_slide_1795876519443.jpg", "note_img": "images/q_2333_note_1795876519443.jpg"}, {"id": 157, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "What is \"serialization\" when we are talking about web services?", "options": {"A": "Sorting all the data stored in a tuple", "B": "Marking each network packet so it can be put back into order on the receiving system", "C": "Making it so that dictionaries can maintain their keys in sorted order", "D": "The act of taking data stored in a program and formatting it so it can be sent across the network"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2334_slide_1795876521100.jpg", "note_img": "images/q_2334_note_1795876521100.jpg"}, {"id": 158, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "OO What is the purpose of the BeautifulSoup Python library?", "options": {"A": "It optimizes files that are retrieved many times", "B": "It allows a web site to choose an attractive skin", "C": "It animates web operations to make them more attractive", "D": "It repairs and parses HTML to make it easier for a program to understand", "E": "It builds word clouds from web pages"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2335_slide_1795876522833.jpg", "note_img": "images/q_2335_note_1795876522833.jpg"}, {"id": 159, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the difference between the \"+\" and \"*\" character in regular expressions?", "options": {"A": "The \"+\" matches at least one character and the \"*\" matches zero or more characters", "B": "The \"+\" matches upper case characters and the \"*\" matches lowercase characters", "C": "The \"+\" matches the beginning of a line and the \"*\" matches the end of a line", "D": "The \"+\" matches the actual plus character and the \"*\" matches any character", "E": "The \"+\" indicates \"start of extraction” and the \"*\" indicates the \"end of extraction\""}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2336_slide_1795876524587.jpg", "note_img": "images/q_2336_note_1795876524587.jpg"}, {"id": 160, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the role of the ‘await' keyword in Python's asynchronous programming?", "options": {"A": "|It schedules the awaited task to run after all other tasks are complete.", "B": "It creates a new thread to handle the awaited task concurrently.", "C": "It executes the awaited task immediately and synchronously.", "D": "It pauses the execution of the async function until the awaited task is complete."}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2337_slide_1795876526242.jpg", "note_img": "images/q_2337_note_1795876526242.jpg"}, {"id": 161, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is one advantage of using an Al assistant to generate a regex pattern?", "options": {"A": "It can quickly provide a regex based on a described pattern, saving time", "B": "It guarantees the regex will match only correct data", "C": "It means you don't need to test the regex anymore", "D": "It will make the regex run faster than a manually written one"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2338_slide_1795876527950.jpg", "note_img": "images/q_2338_note_1795876527950.jpg"}, {"id": 162, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What does the ‘await’ keyword do when used inside an async function?", "options": {"A": "It pauses the coroutine, yielding control back to the event loop until the awaited task is complete", "B": "It creates a new thread to run the awaited function", "C": "It immediately executes the awaited function inline (synchronously)", "D": "It delays the coroutine for a fixed amount of time"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2339_slide_1795876529634.jpg", "note_img": "images/q_2339_note_1795876529634.jpg"}, {"id": 163, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What best describes the purpose of a regular expression (regex) in programming?", "options": {"A": "A pattern used to find, match, or extract specific text within larger strings", "B": "A function that automatically formats text into a consistent structure for database storage", "C": "A built-in algorithm that compresses text data to reduce file size during processing", "D": "A visual markup language used to represent data relationships and hierarchical structures"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2340_slide_1795876531329.jpg", "note_img": "images/q_2340_note_1795876531329.jpg"}, {"id": 164, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What would the following mean in a regular expression? [a-z0-9]", "options": {"A": "Match an entire line as long as it is lowercase letters or digits", "B": "Match anything but a lowercase letter or digit", "C": "Match any number of lowercase letters followed by any number of digits", "D": "Match a lowercase letter or a digit", "E": "Match any text that is surrounded by square braces"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2341_slide_1795876532948.jpg", "note_img": "images/q_2341_note_1795876532948.jpg"}, {"id": 165, "subject": "APO201c", "topic": "📚 Danh sách liên kết, Ngăn xếp & Hàng đợi (Linked List, Stack, Queue)", "question": "Which of the following statements accurately describes the use of the Queue class in Python's multiprocessing module?", "options": {"A": "The Queue class is used to store the results of a computation in a shared memory space.", "B": "The Queue class is designed to implement threading locks in a multiprocessing environment.", "C": "The Queue class allows multiple processes to communicate by passing messages between them.", "D": "The Queue class is used to manage threads in a multithreading environment."}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2342_slide_1795876534692.jpg", "note_img": "images/q_2342_note_1795876534692.jpg"}, {"id": 166, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "STEERER Which of the following statements about Tkinter is FALSE?", "options": {"A": "Tkinter is included with the standard Python installation", "B": "You must call mainloop() to keep the GU! window responding to events", "C": "You can use both pack and grid on the same widget without issues", "D": "Tkinter can be used to create menus and dialog boxes", "E": "EE"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2343_slide_1795876536527.jpg", "note_img": "images/q_2343_note_1795876536527.jpg"}, {"id": 167, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following statements about constructors in Python is true?", "options": {"A": "Constructors can only be defined using the init method.", "B": "Constructors initialize object state and can take arguments to set instance variables.", "C": "Constructors are optional in Python and rarely used in class definitions.", "D": "Constructors cannot have default values for arguments."}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2344_slide_1795876538164.jpg", "note_img": "images/q_2344_note_1795876538164.jpg"}, {"id": 168, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following is true about an API?", "options": {"A": "An API defines the pin-outs for the USB connectors", "B": "An API defines the header bits in the first 8 bits of all IP packets", "C": "An API keeps servers running even when the power is off", "D": "An API is a contract that defines how to use a software library"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2345_slide_1795876539803.jpg", "note_img": "images/q_2345_note_1795876539803.jpg"}, {"id": 169, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee Which of the following best describes \"Regular Expressions\"?", "options": {"A": "A way to calculate mathematical values paying attention to operator precedence", "B": "The way Python handles and recovers from errors that would otherwise cause a traceback", "C": "A way to solve Algebra formulas for the unknown value", "D": "A small programming language unto itself"}, "answers": ["D"], "explanation": "", "slide_img": "images/q_2346_slide_1795876541552.jpg", "note_img": "images/q_2346_note_1795876541552.jpg"}, {"id": 170, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following is not true about the service-oriented approach?", "options": {"A": "An application runs together all in one place", "B": "Web services and APIs are used to transfer data between applications", "C": "Standards are developed where many pairs of applications must work together", "D": "An application makes use of the services provided by other applications"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2347_slide_1795876543225.jpg", "note_img": "images/q_2347_note_1795876543225.jpg"}, {"id": 171, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following best explains the performance benefits of asynchronous processing compared to synchronous processing?", "options": {"A": "Synchronous processing is ideal for |‘O-bound tasks, whereas asynchronous processing is better for CPU-bound tasks", "B": "Synchronous processing executes tasks faster as it waits for each task to complete before starting a new one.", "C": "Asynchronous processing allows tasks to run concurrently without waiting for I/O operations to complete, thus improving overall performance.", "D": "Asynchronous processing uses multiple threads to execute tasks, making it faster than synchronous processing."}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2348_slide_1795876545177.jpg", "note_img": "images/q_2348_note_1795876545177.jpg"}, {"id": 172, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "——_eaeEeococ0mnstscvc—\"'_ CO OO eeEeEeEeEeaseeeeee_aaeeeeeeeee_a_ae==seeeamawsseeeeeee_eww‘wwswe_=al_l_a Which of the following best illustrates inheritance in Python?", "options": {"A": "Defining a new class that extends an existing class to reuse and add features", "B": "Creating an instance of a class", "C": "Defining a function inside a class", "D": "Importing one module into another"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2349_slide_1795876546930.jpg", "note_img": "images/q_2349_note_1795876546930.jpg"}, {"id": 173, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which practice helps in creating an effective prompt for an Al assistant?", "options": {"A": "Writing a clear, specific instruction that defines the task and desired output", "B": "Keeping the request vague so the Al can guess the goal creatively", "C": "Using as many unrelated details as possible to make the prompt long", "D": "Avoiding examples or context to test how random the Al's response can be"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2350_slide_1795876548656.jpg", "note_img": "images/q_2350_note_1795876548656.jpg"}, {"id": 174, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "How can you change the text displayed on an existing Tkinter Label widget?", "options": {"A": "By calling the label's config(text=\"new text\") method with the new text", "B": "By calling a method label.update_text(\"new text\")", "C": "By packing the label again with the new text", "D": "It is not possible to change the text after creation"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2351_slide_1795876550347.jpg", "note_img": "images/q_2351_note_1795876550347.jpg"}, {"id": 175, "subject": "APO201c", "topic": "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu", "question": "When should you prefer threading over asynchronous programming in Python?", "options": {"A": "When tasks are CPU-bound and can benefit from parallel execution across multiple cores.", "B": "When you need to avoid using the async and await keywords in your code.", "C": "When you want to run tasks sequentially without any concurrency.", "D": "When tasks involve I/O operations and need to handle many connections simultaneously."}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2352_slide_1795876552070.jpg", "note_img": "images/q_2352_note_1795876552070.jpg"}, {"id": 176, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When requesting help from an Al assistant to generate code or write a regular expression, which practice most effectively improves the quality and accuracy of the response?", "options": {"A": "Supplying a clear and detailed explanation of the problem, including what the code or regex should match, avoid, or accomplish", "B": "Keeping the prompt ambiguous to test whether the Al can infer your intentions without guidance", "C": "Requesting an entire complex application in one vague sentence with no technical details or requirements", "D": "Offering no examples or context, relying entirely on the Al's creativity instead of specifying real constraints"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2353_slide_1795876553974.jpg", "note_img": "images/q_2353_note_1795876553974.jpg"}, {"id": 177, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Who is responsible for the correctness and reliability of code generated with the help of Al?", "options": {"A": "The developer using the Al, who must test and validate the code", "B": "The Al itself, since it wrote the code", "C": "The company that created the Al tool", "D": "No one, because Al code is always correct"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2354_slide_1795876555606.jpg", "note_img": "images/q_2354_note_1795876555606.jpg"}, {"id": 178, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Why is relying on regular expressions for parsing or extracting information from HTML generally considered poor practice?", "options": {"A": "Because HTML’s nested and irregular structure breaks regex logic, while parsers like BeautifulSoup handle it reliably", "B": "Because Al systems cannot generate valid regex syntax for hierarchical markup like HTML", "C": "Because regex engines process text sequentially and therefore cannot achieve the same computational complexity as DOM-based parsers", "D": "Because modern browsers and servers actively reject or block pattern-based HTML extraction for security and performance reasons"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2355_slide_1795876557511.jpg", "note_img": "images/q_2355_note_1795876557511.jpg"}, {"id": 179, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Why is using a library like pandas often more efficient for data processing than using pure Python loops?", "options": {"A": "Because pandas performs vectorized operations on entire data structures, reducing Python-level loops and improving execution speed", "B": "Because pandas explicitly runs more nested loops internally to handle each data element individually", "C": "Because pandas is mostly a stylistic preference and offers no real performance improvements", "D": "Because native Python code cannot legally execute iterative logic on structured datasets"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2356_slide_1795876559286.jpg", "note_img": "images/q_2356_note_1795876559286.jpg"}, {"id": 180, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "By default, do separate processes created using Python's multiprocessing module share memory?", "options": {"A": "No - each process has its own address space, so you must use special mechanisms to share data", "B": "Yes - they share all global variables automatically", "C": "Yes - they share the same memory just like threads do", "D": "No - and there is no way for processes to communicate data"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2357_slide_1795876560984.jpg", "note_img": "images/q_2357_note_1795876560984.jpg"}, {"id": 181, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Building a successful data product typically involves which of the following?", "options": {"A": "Skills in data analysis, software development, and user-focused design", "B": "A single programmer working alone without input", "C": "Just buying expensive hardware and tools", "D": "Ignoring data quality and focusing only on visuals"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2358_slide_1795876562733.jpg", "note_img": "images/q_2358_note_1795876562733.jpg"}, {"id": 182, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Data products are often developed iteratively. What does this mean?", "options": {"A": "The product is built in stages, improving each version using feedback and new insights", "B": "The product is built once completely and never updated after release", "C": "The process mainly involves repeating code loops during implementation", "D": "The same sections of code are rewritten multiple times without a real purpose"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2359_slide_1795876564453.jpg", "note_img": "images/q_2359_note_1795876564453.jpg"}, {"id": 183, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In Python's regex, what is the purpose of parentheses around part of a pattern, for example (w+)?", "options": {"A": "To capture the part of the string that matches that sub-pattern as a group", "B": "To make that part of the pattern optional", "C": "To denote a character class", "D": "They have no special meaning in regex"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2360_slide_1795876566139.jpg", "note_img": "images/q_2360_note_1795876566139.jpg"}, {"id": 184, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In programming, what best defines the role of a regular expression (regex)?", "options": {"A": "A declarative pattern language used to match, validate, and extract information from unstructured text", "B": "A predefined parser designed to automatically convert raw text into structured database records", "C": "An algorithmic tool that compresses and encrypts text data to improve storage and transmission efficiency", "D": "A markup-style syntax created to represent hierarchical relationships within text-based data"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2361_slide_1795876567976.jpg", "note_img": "images/q_2361_note_1795876567976.jpg"}, {"id": 185, "subject": "APO201c", "topic": "🗺️ Mô hình thực thể kết hợp (ERD, EER & Thiết kế CSDL)", "question": "How can method overriding demonstrate polymorphism in Python?", "options": {"A": "Method overriding allows a derived class to provide a specific implementation for a method that is already defined in its base class.", "B": "Method overriding is the creation of multiple methods with the same name within the same class.", "C": "Method overriding is the ability to have different methods with the same name differentiated by parameters.", "D": "Method overriding is the process of determining which method to use in the presence of multiple inheritance."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2362_slide_1795876569764.jpg", "note_img": "images/q_2362_note_1795876569764.jpg"}, {"id": 186, "subject": "APO201c", "topic": "🔒 Bảo mật mạng, AAA, ACL & VPN", "question": "ee What was a significant limitation of the ASCII character encoding system?", "options": {"A": "It could only represent English characters and lacked support for international symbols.", "B": "It used variable-length encoding requiring more space.", "C": "It was incompatible with modern computing systems.", "D": "ASCII was primarily designed for binary data representation, not text. a aaa a I aaa aaa aaa"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2363_slide_1795876571798.jpg", "note_img": "images/q_2363_note_1795876571798.jpg"}, {"id": 187, "subject": "APO201c", "topic": "🗺️ Mô hình thực thể kết hợp (ERD, EER & Thiết kế CSDL)", "question": "ee In the context of inheritance in Python, what is method overriding?", "options": {"A": "Providing a specific implementation of a method in a subclass that is already defined in its superclass.", "B": "Defining multiple methods with the same name but different parameters in the same class.", "C": "Allowing a class to inherit methods and properties from another class.", "D": "Changing the behavior of any method within a class.."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2364_slide_1795876573586.jpg", "note_img": "images/q_2364_note_1795876573586.jpg"}, {"id": 188, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In a multiprocessing environment, how do you calculate the optimal number of processes to maximize performance?", "options": {"A": "By dividing the task load by the number of available CPU cores", "B": "By considering both the number of CPU cores and the task complexity.", "C": "By maximizing the number of processes regardless of task size", "D": "By using only one process to avoid synchronization issues."}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2365_slide_1795876575309.jpg", "note_img": "images/q_2365_note_1795876575309.jpg"}, {"id": 189, "subject": "APO201c", "topic": "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu", "question": "What does concurrency mean in the context of programming?", "options": {"A": "Executing multiple tasks in overlapping time periods (interleaved) to improve efficiency", "B": "Executing tasks strictly one after another without any overlap", "C": "Running tasks exclusively on multiple processors at the exact same time", "D": "A style of writing code without functions"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2366_slide_1795876577034.jpg", "note_img": "images/q_2366_note_1795876577034.jpg"}, {"id": 190, "subject": "APO201c", "topic": "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu", "question": "Why might a programmer use concurrency in an application?", "options": {"A": "To improve performance or responsiveness when handling multiple tasks", "B": "To make the code more complicated intentionally", "C": "To slow down the program", "D": "There is no benefit to using concurrency"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2367_slide_1795876578708.jpg", "note_img": "images/q_2367_note_1795876578708.jpg"}, {"id": 191, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What are the differences between greedy and non-greedy matching in regular expressions? (Choose 2 correct answers)", "options": {"A": "Greedy matching attempts to match the longest string possible.", "B": "Non-greedy matching attempts to match the shortest string possible.", "C": "Greedy matching involves more grouping of expressions.", "D": "Non-greedy matching matches only at the start of a string.", "E": "Non-greedy matching is more efficient in all cases."}, "answers": ["A", "B"], "explanation": "", "slide_img": "images/q_2368_slide_1795876581178.jpg", "note_img": "images/q_2368_note_1795876581178.jpg"}, {"id": 192, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which Python module is commonly used to make HTTP requests and handle responses?", "options": {"A": "urllib", "B": "os", "C": "sys", "D": "math Vi"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2369_slide_1795876582774.jpg", "note_img": "images/q_2369_note_1795876582774.jpg"}, {"id": 193, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which pandas function would you use to read data from a CSV file into a DataFrame?", "options": {"A": "pd.read_csv(‘filename.csv’)", "B": "pd.load_csv(‘filename.csv’)", "C": "pd.open(‘filename.csv’)", "D": "pd_read (‘filename.csv')"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2370_slide_1795876584397.jpg", "note_img": "images/q_2370_note_1795876584397.jpg"}, {"id": 194, "subject": "APO201c", "topic": "🧱 Phòng thủ mạng (Firewall, IDS/IPS, Endpoint)", "question": "When accessing data from a web API, which of the following HTTP methods is typically used to retrieve data?", "options": {"A": "POST", "B": "DELETE", "C": "GET", "D": "PATCH"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2371_slide_1795876585958.jpg", "note_img": "images/q_2371_note_1795876585958.jpg"}, {"id": 195, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What does GUI stand for in the context of computer applications?", "options": {"A": "Graphical User Interface", "B": "Global Unique Identifier", "C": "General User Interaction", "D": "Graphical Unified Integration"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2372_slide_1795876587558.jpg", "note_img": "images/q_2372_note_1795876587558.jpg"}, {"id": 196, "subject": "APO201c", "topic": "⏱️ Đệ quy, Độ phức tạp thuật toán (Big-O) & Python", "question": "Which keyword is used to define a class in Python?", "options": {"A": "class", "B": "def", "C": "create", "D": "new \\Z"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2373_slide_1795876589340.jpg", "note_img": "images/q_2373_note_1795876589340.jpg"}, {"id": 197, "subject": "APO201c", "topic": "🔒 Bảo mật mạng, AAA, ACL & VPN", "question": "ee What was a significant limitation of the ASCII character encoding system?", "options": {"A": "It could only represent English characters and lacked support for international symbols.", "B": "It used variable-length encoding requiring more space.", "C": "It was incompatible with modern computing systems.", "D": "ASCII was primarily designed for binary data representation, not text. a aaa a I aaa aaa aaa"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2374_slide_1795876591179.jpg", "note_img": "images/q_2374_note_1795876591179.jpg"}, {"id": 198, "subject": "APO201c", "topic": "🗺️ Mô hình thực thể kết hợp (ERD, EER & Thiết kế CSDL)", "question": "ee In the context of inheritance in Python, what is method overriding?", "options": {"A": "Providing a specific implementation of a method in a subclass that is already defined in its superclass.", "B": "Defining multiple methods with the same name but different parameters in the same class.", "C": "Allowing a class to inherit methods and properties from another class.", "D": "Changing the behavior of any method within a class.."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2375_slide_1795876592984.jpg", "note_img": "images/q_2375_note_1795876592984.jpg"}, {"id": 199, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In a multiprocessing environment, how do you calculate the optimal number of processes to maximize performance?", "options": {"A": "By dividing the task load by the number of available CPU cores", "B": "By considering both the number of CPU cores and the task complexity.", "C": "By maximizing the number of processes regardless of task size", "D": "By using only one process to avoid synchronization issues."}, "answers": ["B"], "explanation": "", "slide_img": "images/q_2376_slide_1795876594697.jpg", "note_img": "images/q_2376_note_1795876594697.jpg"}, {"id": 200, "subject": "APO201c", "topic": "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu", "question": "What does concurrency mean in the context of programming?", "options": {"A": "Executing multiple tasks in overlapping time periods (interleaved) to improve efficiency", "B": "Executing tasks strictly one after another without any overlap", "C": "Running tasks exclusively on multiple processors at the exact same time", "D": "A style of writing code without functions"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2377_slide_1795876596402.jpg", "note_img": "images/q_2377_note_1795876596402.jpg"}, {"id": 201, "subject": "APO201c", "topic": "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu", "question": "Why might a programmer use concurrency in an application?", "options": {"A": "To improve performance or responsiveness when handling multiple tasks", "B": "To make the code more complicated intentionally", "C": "To slow down the program", "D": "There is no benefit to using concurrency"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2378_slide_1795876598065.jpg", "note_img": "images/q_2378_note_1795876598065.jpg"}, {"id": 202, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the effect of adding a ‘?' after a regex quantifier (like in .*?)?", "options": {"A": "It makes the quantifier non-greedy", "B": "It makes the quantifier more greedy", "C": "It makes the previous character optional", "D": "It has no effect; ‘?' is ignored in this context"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2379_slide_1795876599698.jpg", "note_img": "images/q_2379_note_1795876599698.jpg"}, {"id": 203, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In the context of Python programming, what does the ‘describe’ function in Pandas do?", "options": {"A": "Generates descriptive statistics of a dataset", "B": "Summarizes and merges multiple datasets", "C": "Creates visual summaries of the data", "D": "Cleans the data by removing NaN values"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2380_slide_1795876601312.jpg", "note_img": "images/q_2380_note_1795876601312.jpg"}, {"id": 204, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "When combining multiprocessing with asynchronous programming in Python, what is a crucial aspect to consider?", "options": {"A": "Ensuring that event loops are not shared between processes", "B": "Using multiprocessing to create new coroutines within each process.", "C": "Running a single, global event loop for all processes.", "D": "Scheduling tasks across processes without using event loops."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2381_slide_1795876602975.jpg", "note_img": "images/q_2381_note_1795876602975.jpg"}, {"id": 205, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the primary benefit of using threading over multiprocessing when monitoring CPU usage?", "options": {"A": "Threading has lower memory overhead than multiprocessing.", "B": "Threading automatically manages CPU load balancing.", "C": "Threading can utilize multiple CPU cores simultaneously.", "D": "Threading provides built-in tools for CPU usage monitoring."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2382_slide_1795876604742.jpg", "note_img": "images/q_2382_note_1795876604742.jpg"}, {"id": 206, "subject": "APO201c", "topic": "🧱 Phòng thủ mạng (Firewall, IDS/IPS, Endpoint)", "question": "When setting up a Jupyter Notebook environment, which of the following steps is essential for ensuring Python code execution?", "options": {"A": "Installing Python on your system", "B": "Enabling Markdown in Jupyter", "C": "Creating a virtual environment for Jupyter", "D": "Configuring firewall settings for Jupyter"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2383_slide_1795876606406.jpg", "note_img": "images/q_2383_note_1795876606406.jpg"}, {"id": 207, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What is the primary benefit of using classes in object-oriented programming?", "options": {"A": "Encapsulating data and behavior into a single unit", "B": "Automatically improving program execution speed", "C": "Replacing the need for functions", "D": "Managing memory allocation efficiently"}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2384_slide_1795876608216.jpg", "note_img": "images/q_2384_note_1795876608216.jpg"}, {"id": 208, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "", "options": {"A": "Ease of use", "B": "It is a standard library", "C": "Included with Python, no additional installation needed", "D": "Cross-platform compatibility"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2385_slide_1795876609855.jpg", "note_img": "images/q_2385_note_1795876609855.jpg"}, {"id": 209, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "ee What is a key characteristic of asynchronous for loops in Python?", "options": {"A": "They iterate over elements without blocking the event loop.", "B": "They simplify code complexity through implicit threading.", "C": "They can be seamlessly integrated with standard for loops.", "D": "They efficiently handle large datasets in memory."}, "answers": ["A"], "explanation": "", "slide_img": "images/q_2386_slide_1795876611649.jpg", "note_img": "images/q_2386_note_1795876611649.jpg"}, {"id": 210, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "eS Which command is used to install a package in Jupyter Notebook using Bash?", "options": {"A": "pip install <package-name>", "B": "install <package-name>", "C": "!pip install <package-name>", "D": "apt-get install <package-name>"}, "answers": ["C"], "explanation": "", "slide_img": "images/q_2387_slide_1795876613459.jpg", "note_img": "images/q_2387_note_1795876613459.jpg"}, {"id": 211, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are basic symbols commonly used in regular expressions? (Choose 2 correct answers)", "options": {"A": "* (caret)", "B": "@ (at symbol)", "C": ". (dot)", "D": "% (percent)"}, "answers": ["A", "C"], "explanation": "", "slide_img": "images/q_2388_slide_1795876614928.jpg", "note_img": "images/q_2388_note_1795876614928.jpg"}, {"id": 212, "subject": "APO201c", "topic": "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản", "question": "Identify the key events and figures in the early development of the Internet? (Choose 3 correct answers)", "options": {"A": "Vint Cerf's contribution to TCP/IP", "B": "Tim Berners-Lee inventing the Internet", "C": "Introduction of ARPANET in 1969", "D": "First email sent", "E": "Development of Netscape Navigator"}, "answers": ["A", "C", "D"], "explanation": "", "slide_img": "images/q_2389_slide_1795876616447.jpg", "note_img": "images/q_2389_note_1795876616447.jpg"}, {"id": 213, "subject": "APO201c", "topic": "💻 Ngôn ngữ SQL (SELECT, JOIN, DDL, DML, Trigger, View)", "question": "When implementing functionality to add and remove tasks from a list in a Tkinter application, which of the following steps are important? (Choose 3 correct answers)", "options": {"A": "Define functions to add and remove tasks", "B": "Update the display of tasks", "C": "Check internet connection", "D": "Use global variables for task storage", "E": "Link functions to buttons for task operations"}, "answers": ["A", "B", "E"], "explanation": "", "slide_img": "images/q_2390_slide_1795876618090.jpg", "note_img": "images/q_2390_note_1795876618090.jpg"}, {"id": 214, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are objectives to prioritize in data product development? (Choose 3 correct answers)", "options": {"A": "Enhancing user experience", "B": "Maximizing resource consumption", "C": "Ensuring data security and privacy", "D": "Focusing only on short-term gains", "E": "Improving decision-making processes"}, "answers": ["A", "C", "E"], "explanation": "", "slide_img": "images/q_2391_slide_1795876619572.jpg", "note_img": "images/q_2391_note_1795876619572.jpg"}, {"id": 215, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "What are the benefits of manipulating the Turtle graphics pen to draw shapes? (Choose 3 correct answers)", "options": {"A": "Allows customization of creative designs.", "B": "Improves CPU performance.", "C": "Facilitates visual learning of geometry concepts.", "D": "Automatically generates animations.", "E": "Aids in teaching programming fundamentals."}, "answers": ["A", "C", "E"], "explanation": "", "slide_img": "images/q_2392_slide_1795876621194.jpg", "note_img": "images/q_2392_note_1795876621194.jpg"}, {"id": 216, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "In the context of the early development of the World Wide Web at CERN, identify the key motivations and objectives that were pursued during its creation? (Choose 3 correct answers)", "options": {"A": "Facilitating global collaboration and data sharing among scientists", "B": "Creating a platform for e-commerce transactions", "C": "Simplifying access to information with a user-friendly interface", "D": "Ensuring robust communication in case of nuclear attacks", "E": "Enhancing the ability to share multimedia content"}, "answers": ["A", "C", "E"], "explanation": "", "slide_img": "images/q_2393_slide_1795876622962.jpg", "note_img": "images/q_2393_note_1795876622962.jpg"}, {"id": 217, "subject": "APO201c", "topic": "🌳 Cấu trúc Cây (Binary Tree, BST, AVL, Heap)", "question": "Which of the following are differences between JSON and XML? (Choose 3 correct answers)", "options": {"A": "JSON uses a key-value pair structure, whereas XML uses a tree structure with tags.", "B": "JSON is generally more readable and easier for humans to write compared to XML.", "C": "XML is language-agnostic, whereas JSON is specific to JavaScript.", "D": "XML tends to be more verbose than JSON, requiring more characters to represent the same data.", "E": "JSON natively supports more complex data types than XML."}, "answers": ["A", "B", "D"], "explanation": "", "slide_img": "images/q_2394_slide_1795876624587.jpg", "note_img": "images/q_2394_note_1795876624587.jpg"}, {"id": 218, "subject": "APO201c", "topic": "📖 Kiến thức tổng hợp & Thực hành (APO201c)", "question": "Which of the following are benefits of exploratory data analysis and visualization in data science? (Choose 3 correct answers)", "options": {"A": "Identifying trends and patterns", "B": "Revealing insights", "C": "Cleaning data", "D": "Confirming hypotheses", "E": "Communicating findings effectively"}, "answers": ["A", "B", "E"], "explanation": "", "slide_img": "images/q_2395_slide_1795876626139.jpg", "note_img": "images/q_2395_note_1795876626139.jpg"}];
 const TOPIC_META = {"📖 Kiến thức tổng hợp & Thực hành (APO201c)": {"summary": "Các câu hỏi lý thuyết tổng hợp và tình huống thực tế thuộc môn APO201c.", "related": []}, "📚 Danh sách liên kết, Ngăn xếp & Hàng đợi (Linked List, Stack, Queue)": {"summary": "Danh sách liên kết đơn/kép/vòng (Singly/Doubly/Circular Linked List), Ngăn xếp (Stack - LIFO, biểu thức hậu tố Postfix/Prefix), Hàng đợi (Queue - FIFO, Deque, Priority Queue).", "related": ["🌳 Cấu trúc Cây (Binary Tree, BST, AVL, Heap)", "⏱️ Đệ quy, Độ phức tạp thuật toán (Big-O) & Python"]}, "📚 Mô hình OSI, TCP/IP & Giao thức cơ bản": {"summary": "7 tầng mô hình OSI & 4 tầng TCP/IP, đóng gói dữ liệu (PDU: Frame, Packet, Segment), giao thức TCP vs UDP, 3-way handshake, ARP, ICMP, miền đụng độ (Collision/Broadcast Domain).", "related": ["🌐 Địa chỉ IP (IPv4 / IPv6 / Subnetting)", "🔀 VLAN, Trunking & Switch Security"]}, "🚢 Vận tải biển, Hàng không & Đa phương thức (Multimodal)": {"summary": "Phương thức vận tải đường biển (Liner/Tramp, FCL/LCL, TEU/FEU), vận tải hàng không (Air Freight, IATA), vận tải kết hợp Sea-Air & Đa phương thức (Multimodal/Intermodal).", "related": ["📜 Incoterms, Chứng từ vận tải (B/L) & Hải quan", "📦 Quản trị Chuỗi cung ứng, Kho bãi, 3PL & Công nghệ (EDI/ERP)"]}, "📐 Phụ thuộc hàm & Chuẩn hóa CSDL (1NF, 2NF, 3NF, BCNF)": {"summary": "Phụ thuộc hàm (Functional Dependency), bao đóng thuộc tính (Closure), tìm khóa ứng viên (Candidate Key), chuẩn hóa lược đồ quan hệ (1NF, 2NF, 3NF, BCNF).", "related": ["🧮 Đại số quan hệ & Mô hình quan hệ (Relational Algebra)", "💻 Ngôn ngữ SQL (SELECT, JOIN, DDL, DML, Trigger, View)"]}, "📜 Incoterms, Chứng từ vận tải (B/L) & Hải quan": {"summary": "Các điều kiện thương mại quốc tế Incoterms (EXW, FCA, FOB, CIF, DDP...), Vận đơn đường biển (Bill of Lading - B/L), thủ tục Hải quan, thanh toán L/C và Bảo hiểm hàng hóa.", "related": ["🚢 Vận tải biển, Hàng không & Đa phương thức (Multimodal)", "🏛️ Tổ chức Quốc tế (FIATA, WTO, WCO, IMO, UNCTAD)"]}, "🔍 Sắp xếp, Tìm kiếm & Bảng băm (Sorting, Searching, Hashing)": {"summary": "Thuật toán sắp xếp (Selection, Insertion, Bubble, Merge, Quick, Radix Sort), Tìm kiếm tuần tự & nhị phân (Linear/Binary Search), Bảng băm (Hash Table, xử lý đụng độ Chaining / Open Addressing).", "related": ["⏱️ Đệ quy, Độ phức tạp thuật toán (Big-O) & Python", "🌳 Cấu trúc Cây (Binary Tree, BST, AVL, Heap)"]}, "🔐 Mật mã học (Cryptography), PKI & Hashing": {"summary": "Mã hóa đối xứng (AES, DES, 3DES) & bất đối xứng (RSA, Diffie-Hellman, ECC), hàm băm kiểm toàn vẹn (MD5, SHA, HMAC), chữ ký số, chứng chỉ số PKI/CA và VPN/IPsec/TLS.", "related": ["🔒 Bảo mật mạng, AAA, ACL & VPN", "🛡️ SOC, SIEM & Giám sát An ninh mạng"]}, "🗺️ Mô hình thực thể kết hợp (ERD, EER & Thiết kế CSDL)": {"summary": "Thiết kế sơ đồ ER/EER: Thực thể (Entity, Weak Entity), Thuộc tính (Đa trị, Phức hợp, Dẫn xuất), Mối kết hợp & Bản số (1:1, 1:N, M:N), kế thừa Subclass/Superclass.", "related": ["🧮 Đại số quan hệ & Mô hình quan hệ (Relational Algebra)", "📐 Phụ thuộc hàm & Chuẩn hóa CSDL (1NF, 2NF, 3NF, BCNF)"]}, "💻 Ngôn ngữ SQL (SELECT, JOIN, DDL, DML, Trigger, View)": {"summary": "Truy vấn SQL (SELECT, WHERE, GROUP BY, HAVING, ORDER BY, JOIN, UNION), định nghĩa & thao tác dữ liệu (CREATE/ALTER/DROP TABLE, INSERT/UPDATE/DELETE), View, Index, Stored Procedure & Trigger.", "related": ["🧮 Đại số quan hệ & Mô hình quan hệ (Relational Algebra)", "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu"]}, "🌳 Cấu trúc Cây (Binary Tree, BST, AVL, Heap)": {"summary": "Cây nhị phân, Cây tìm kiếm nhị phân (BST), Cây cân bằng AVL (xoay đơn/kép), cấu trúc Heap, các phép duyệt cây (Preorder, Inorder, Postorder, Breadth-First) và mã hóa Huffman.", "related": ["🕸️ Đồ thị (Graph, BFS, DFS, Dijkstra, MST)", "📚 Danh sách liên kết, Ngăn xếp & Hàng đợi (Linked List, Stack, Queue)"]}, "🔒 Bảo mật mạng, AAA, ACL & VPN": {"summary": "Xác thực - Phân quyền - Kiểm toán (AAA: Authentication, Authorization, Accounting), RADIUS/TACACS+, MFA, kiểm soát truy cập (RBAC/DAC/MAC), danh sách ACL.", "related": ["🔐 Mật mã học (Cryptography), PKI & Hashing", "🧱 Phòng thủ mạng (Firewall, IDS/IPS, Endpoint)"]}, "🧮 Đại số quan hệ & Mô hình quan hệ (Relational Algebra)": {"summary": "Các phép toán đại số quan hệ (Phép chọn σ, Phép chiếu π, Phép kết nối ⋈, Tích Đề-các ×, Phép trừ), Tuple, Relation, Domain, khóa chính (Primary Key) & khóa ngoại (Foreign Key).", "related": ["📐 Phụ thuộc hàm & Chuẩn hóa CSDL (1NF, 2NF, 3NF, BCNF)", "💻 Ngôn ngữ SQL (SELECT, JOIN, DDL, DML, Trigger, View)"]}, "🧱 Phòng thủ mạng (Firewall, IDS/IPS, Endpoint)": {"summary": "Chiến lược phòng thủ chiều sâu (Defense-in-Depth), Tường lửa (Firewall, DMZ, Proxy, WAF), hệ thống phát hiện/ngăn chặn xâm nhập (IDS/IPS: Snort, Suricata, HIDS/NIDS) và bảo vệ thiết bị đầu cuối (EDR, Antivirus, NAC 802.1X).", "related": ["🛡️ SOC, SIEM & Giám sát An ninh mạng", "🔒 Bảo mật mạng, AAA, ACL & VPN"]}, "⏱️ Đệ quy, Độ phức tạp thuật toán (Big-O) & Python": {"summary": "Hàm đệ quy (Recursion), đánh giá độ phức tạp thời gian & không gian (Big-O: O(1), O(log n), O(n), O(n log n), O(n²)) và xử lý mảng/chuỗi trong Python.", "related": ["📚 Danh sách liên kết, Ngăn xếp & Hàng đợi (Linked List, Stack, Queue)", "🔍 Sắp xếp, Tìm kiếm & Bảng băm (Sorting, Searching, Hashing)"]}, "⚙️ Giao tác (Transaction, ACID), Khóa & Khôi phục dữ liệu": {"summary": "Tính chất ACID (Atomicity, Consistency, Isolation, Durability), điều khiển đồng thời, cơ chế Khóa (Locking, Deadlock) và nhật ký khôi phục sau sự cố (Log-based Recovery, Checkpoint).", "related": ["💻 Ngôn ngữ SQL (SELECT, JOIN, DDL, DML, Trigger, View)"]}};
-const EMBEDDED_ACCESS_CONFIG = {"gate_enabled": true, "admin_code": "0984721290", "user_code": "khanhdeptrai", "allowed_subjects": ["ALL"], "blocked_ips": [], "ip_names": {"42.117.87.73": "Máy của tôi (Admin)"}, "ip_subjects": {}, "user_ui": {"site_title": "🎓 Hệ Thống Ôn Thi Trắc Nghiệm Đa Môn", "announcement": "", "show_topic_bar": true, "show_topics_tab": true, "show_wrong_tab": true, "show_list_tab": true, "show_shuffle_btn": true, "show_slide_toggle": true, "show_explanation": true}, "access_logs": {}, "cloud_sync_url": "https://api.restful-api.dev/objects/ff808181a09d98f701a1e2f296953614"};
+const EMBEDDED_ACCESS_CONFIG = {"gate_enabled": true, "admin_code": "0984721290", "user_code": "khanhdeptrai", "allowed_subjects": ["ALL"], "blocked_ips": [], "ip_names": {"42.117.87.73": "Máy của tôi (Admin)"}, "ip_subjects": {}, "user_ui": {"site_title": "Cách mà Khanh nâng niu mầm non Việt :))", "announcement": "Tôn Hoa Khanh tài trợ ae dùng thoải mái nghen =)))", "show_topic_bar": false, "show_topics_tab": true, "show_wrong_tab": true, "show_list_tab": true, "show_shuffle_btn": true, "show_slide_toggle": true, "show_explanation": true}, "access_logs": {"42.117.87.73": {"ip": "42.117.87.73", "count": 4, "first_seen": "13:30:10 16/11/2026", "last_seen": "13:42:51, 16/11/2026", "role": "User", "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHT"}}, "cloud_sync_url": "https://api.restful-api.dev/objects/ff808181a09d98f701a1e2f296953614"};
 const CLOUD_SYNC_URL = EMBEDDED_ACCESS_CONFIG.cloud_sync_url || "https://api.restful-api.dev/objects/ff808181a09d98f701a1e2f296953614";
 
 const STORAGE_KEY = "slide_quiz_state_v5";
+const IS_SERVER_HOSTED = location.protocol === "http:" || location.protocol === "https:";
 let savedState = {};
 try {
   savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -654,6 +703,8 @@ if (!accessConfig.blocked_ips) accessConfig.blocked_ips = [];
 if (!accessConfig.ip_names) accessConfig.ip_names = { "42.117.87.73": "Máy của tôi (Admin)" };
 if (!accessConfig.ip_subjects) accessConfig.ip_subjects = {};
 if (!accessConfig.access_logs) accessConfig.access_logs = {};
+if (!accessConfig.deleted_questions) accessConfig.deleted_questions = [];
+if (!accessConfig.question_overrides) accessConfig.question_overrides = {};
 if (!accessConfig.user_ui) {
   accessConfig.user_ui = {
     site_title: "🎓 Hệ Thống Ôn Thi Trắc Nghiệm Đa Môn",
@@ -669,17 +720,40 @@ if (!accessConfig.user_ui) {
 }
 
 let deletedSubjects = new Set(savedState.deletedSubjects || []);
-let questions = RAW_QUESTIONS.filter(q => !deletedSubjects.has(q.subject));
+let deletedQuestions = new Set(accessConfig.deleted_questions || []);
+let previewAsUser = false;
+let questions = [];
 
-if (savedState.customAnswers) {
-  questions.forEach(q => {
-    if (savedState.customAnswers[q.id]) {
-      q.answers = savedState.customAnswers[q.id];
-    }
-  });
+function rebuildQuestionsFromCloudAndLocal() {
+  const overrides = accessConfig.question_overrides || {};
+  questions = RAW_QUESTIONS
+    .filter(q => !deletedSubjects.has(q.subject) && !deletedQuestions.has(q.id))
+    .map(q => {
+      const copy = {
+        ...q,
+        options: { ...(q.options || {}) },
+        answers: [...(q.answers || [])]
+      };
+      const ov = overrides[String(q.id)];
+      if (ov && typeof ov === "object") {
+        if (ov.subject !== undefined) copy.subject = ov.subject;
+        if (ov.topic !== undefined) copy.topic = ov.topic;
+        if (ov.question !== undefined) copy.question = ov.question;
+        if (ov.options && typeof ov.options === "object") copy.options = { ...ov.options };
+        if (Array.isArray(ov.answers)) copy.answers = [...ov.answers];
+        if (ov.explanation !== undefined) copy.explanation = ov.explanation;
+      }
+      if (savedState.customAnswers && savedState.customAnswers[q.id]) {
+        copy.answers = savedState.customAnswers[q.id];
+      }
+      return copy;
+    });
 }
+rebuildQuestionsFromCloudAndLocal();
 
 let visitorIp = "Đang lấy IP...";
+let visitorCity = "";
+let visitorCountry = "";
 let activeRole = savedState.activeRole || null; // "admin" | "user" | null
 let enteredCode = savedState.enteredCode || "";
 let currentSubject = savedState.currentSubject || "ALL";
@@ -689,6 +763,7 @@ let activePool = [];
 let currentIndex = 0;
 let userAttempts = {};
 let wrongIds = new Set(savedState.wrongIds || []);
+let lastCloudError = "";
 
 function saveState() {
   try {
@@ -704,61 +779,155 @@ function saveState() {
   } catch(e) {}
 }
 
-async function fetchCloudState() {
-  try {
-    const res = await fetch(CLOUD_SYNC_URL, { cache: "no-store" });
-    if (!res.ok) return;
-    const obj = await res.json();
-    if (obj && obj.data && typeof obj.data === "object") {
-      const d = obj.data;
-      accessConfig.admin_code = d.admin_code || accessConfig.admin_code || "ADMIN123";
-      accessConfig.user_code = d.user_code || accessConfig.user_code || "USER123";
-      accessConfig.gate_enabled = d.gate_enabled !== undefined ? d.gate_enabled : true;
-      accessConfig.allowed_subjects = d.allowed_subjects || ["ALL"];
-      accessConfig.blocked_ips = d.blocked_ips || [];
-      accessConfig.ip_names = { ...(accessConfig.ip_names || {}), ...(d.ip_names || {}) };
-      accessConfig.ip_subjects = { ...(accessConfig.ip_subjects || {}), ...(d.ip_subjects || {}) };
-      accessConfig.access_logs = { ...(accessConfig.access_logs || {}), ...(d.access_logs || {}) };
-      if (d.user_ui) {
-        accessConfig.user_ui = { ...accessConfig.user_ui, ...d.user_ui };
-      }
-      if (Array.isArray(d.deleted_subjects)) {
-        deletedSubjects = new Set(d.deleted_subjects);
-        questions = RAW_QUESTIONS.filter(q => !deletedSubjects.has(q.subject));
-      }
-      saveState();
-      applyUserUiCustomizations();
-    }
-  } catch (e) {}
+function applyCloudDataObject(d, viewer) {
+  if (viewer && viewer.ip && viewer.ip !== "Unknown") {
+    visitorIp = viewer.ip;
+    visitorCity = viewer.city || "";
+    visitorCountry = viewer.country || "";
+    const ipBox = document.getElementById("detectedIpBox");
+    if (ipBox) ipBox.textContent = visitorCity ? `${visitorIp} (${visitorCity})` : visitorIp;
+  }
+  if (!d || typeof d !== "object") return;
+  accessConfig.admin_code = d.admin_code || accessConfig.admin_code || "ADMIN123";
+  accessConfig.user_code = d.user_code || accessConfig.user_code || "USER123";
+  accessConfig.gate_enabled = d.gate_enabled !== undefined ? d.gate_enabled : true;
+  accessConfig.allowed_subjects = d.allowed_subjects || ["ALL"];
+  accessConfig.blocked_ips = Array.isArray(d.blocked_ips) ? d.blocked_ips : [];
+  accessConfig.ip_names = d.ip_names && typeof d.ip_names === "object" ? d.ip_names : (accessConfig.ip_names || {});
+  accessConfig.ip_subjects = d.ip_subjects && typeof d.ip_subjects === "object" ? d.ip_subjects : (accessConfig.ip_subjects || {});
+  accessConfig.access_logs = d.access_logs && typeof d.access_logs === "object" ? d.access_logs : (accessConfig.access_logs || {});
+  if (d.user_ui) {
+    accessConfig.user_ui = { ...accessConfig.user_ui, ...d.user_ui };
+  }
+  if (Array.isArray(d.deleted_subjects)) {
+    deletedSubjects = new Set(d.deleted_subjects);
+  }
+  if (Array.isArray(d.deleted_questions)) {
+    deletedQuestions = new Set(d.deleted_questions);
+    accessConfig.deleted_questions = d.deleted_questions;
+  }
+  if (d.question_overrides && typeof d.question_overrides === "object") {
+    accessConfig.question_overrides = d.question_overrides;
+  }
+  rebuildQuestionsFromCloudAndLocal();
+  saveState();
+  applyUserUiCustomizations();
 }
 
-async function pushCloudState() {
+async function fetchCloudState() {
   try {
-    const payload = {
-      name: "slide_quiz_cloud_v5",
-      data: {
-        admin_code: accessConfig.admin_code,
-        user_code: accessConfig.user_code,
-        gate_enabled: accessConfig.gate_enabled !== false,
-        allowed_subjects: accessConfig.allowed_subjects || ["ALL"],
-        blocked_ips: accessConfig.blocked_ips || [],
-        ip_names: accessConfig.ip_names || {},
-        ip_subjects: accessConfig.ip_subjects || {},
-        user_ui: accessConfig.user_ui || {},
-        access_logs: accessConfig.access_logs || {},
-        deleted_subjects: Array.from(deletedSubjects)
+    if (IS_SERVER_HOSTED) {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.ok) {
+          lastCloudError = "";
+          applyCloudDataObject(json.data, json.viewer);
+          return true;
+        }
       }
+    }
+  } catch (e) {}
+
+  try {
+    const res = await fetch(CLOUD_SYNC_URL, { cache: "no-store" });
+    if (!res.ok) {
+      lastCloudError = "Cloud GET HTTP " + res.status;
+      return false;
+    }
+    const obj = await res.json();
+    if (obj && obj.data && typeof obj.data === "object") {
+      lastCloudError = "";
+      applyCloudDataObject(obj.data, null);
+      return true;
+    }
+  } catch (e) {
+    lastCloudError = String(e && e.message ? e.message : e);
+  }
+  return false;
+}
+
+async function pushCloudPatch(patchObj) {
+  try {
+    if (IS_SERVER_HOSTED) {
+      const res = await fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "admin_patch", patch: patchObj })
+      });
+      const j = await res.json().catch(() => null);
+      if (res.ok && j && j.ok) {
+        lastCloudError = "";
+        applyCloudDataObject(j.data, j.viewer);
+        return { ok: true };
+      }
+      if (j && j.error) {
+        lastCloudError = j.error;
+      }
+    }
+  } catch (e) {
+    lastCloudError = String(e && e.message ? e.message : e);
+  }
+
+  // Direct fallback (e.g. when opened via file://)
+  try {
+    await fetchCloudState();
+    const merged = {
+      admin_code: patchObj.admin_code !== undefined ? patchObj.admin_code : accessConfig.admin_code,
+      user_code: patchObj.user_code !== undefined ? patchObj.user_code : accessConfig.user_code,
+      gate_enabled: patchObj.gate_enabled !== undefined ? patchObj.gate_enabled : (accessConfig.gate_enabled !== false),
+      allowed_subjects: patchObj.allowed_subjects !== undefined ? patchObj.allowed_subjects : (accessConfig.allowed_subjects || ["ALL"]),
+      blocked_ips: patchObj.blocked_ips !== undefined ? patchObj.blocked_ips : (accessConfig.blocked_ips || []),
+      ip_names: patchObj.ip_names !== undefined ? patchObj.ip_names : (accessConfig.ip_names || {}),
+      ip_subjects: patchObj.ip_subjects !== undefined ? patchObj.ip_subjects : (accessConfig.ip_subjects || {}),
+      user_ui: patchObj.user_ui !== undefined ? patchObj.user_ui : (accessConfig.user_ui || {}),
+      access_logs: accessConfig.access_logs || {},
+      deleted_subjects: patchObj.deleted_subjects !== undefined ? patchObj.deleted_subjects : Array.from(deletedSubjects),
+      deleted_questions: patchObj.deleted_questions !== undefined ? patchObj.deleted_questions : Array.from(deletedQuestions),
+      question_overrides: patchObj.question_overrides !== undefined ? patchObj.question_overrides : (accessConfig.question_overrides || {})
     };
-    await fetch(CLOUD_SYNC_URL, {
+    if (patchObj.remove_ip_log && merged.access_logs[patchObj.remove_ip_log]) {
+      delete merged.access_logs[patchObj.remove_ip_log];
+    }
+    if (patchObj.ensure_ip_log && patchObj.ensure_ip_log.ip && !merged.access_logs[patchObj.ensure_ip_log.ip]) {
+      merged.access_logs[patchObj.ensure_ip_log.ip] = patchObj.ensure_ip_log;
+    }
+    const res = await fetch(CLOUD_SYNC_URL, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ name: "slide_quiz_cloud_v5", data: merged })
     });
-  } catch (e) {}
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => "");
+      lastCloudError = "HTTP " + res.status + " " + errTxt.slice(0, 100);
+      return { ok: false, error: lastCloudError };
+    }
+    const obj = await res.json();
+    if (obj && obj.data) applyCloudDataObject(obj.data, null);
+    lastCloudError = "";
+    return { ok: true };
+  } catch (e) {
+    lastCloudError = String(e && e.message ? e.message : e);
+    return { ok: false, error: lastCloudError };
+  }
 }
 
 function isCurrentUserAdmin() {
+  return activeRole === "admin" && !previewAsUser;
+}
+
+function isActuallyAdminRole() {
   return activeRole === "admin";
+}
+
+function toggleUserPreviewMode() {
+  if (!isActuallyAdminRole()) return;
+  previewAsUser = !previewAsUser;
+  if (previewAsUser && currentMode === "admin") {
+    currentMode = "practice";
+  }
+  applyUserUiCustomizations();
+  evaluateAccessGate();
 }
 
 function isSubjectAllowedForUser(subj) {
@@ -829,6 +998,7 @@ function applyUserUiCustomizations() {
   const tWrong = document.getElementById("tab-wrong");
   const tList = document.getElementById("tab-list");
   const tAdmin = document.getElementById("tab-admin");
+  const btnPrev = document.getElementById("btnPreviewUser");
   const barTopic = document.getElementById("topicBar");
   const btnShuf = document.getElementById("btnShuffleQuestions");
   const lblSlide = document.getElementById("lblToggleSlideImg");
@@ -837,12 +1007,33 @@ function applyUserUiCustomizations() {
   if (tWrong) tWrong.style.display = showWrongTab ? "inline-block" : "none";
   if (tList) tList.style.display = showListTab ? "inline-block" : "none";
   if (tAdmin) tAdmin.style.display = isAdmin ? "inline-block" : "none";
+  if (btnPrev) {
+    btnPrev.style.display = isActuallyAdminRole() ? "inline-block" : "none";
+    btnPrev.textContent = previewAsUser ? "👑 Quay lại Admin" : "👁️ Xem thử User";
+    btnPrev.style.background = previewAsUser ? "#b45309" : "#4c1d95";
+  }
   if (barTopic) barTopic.style.display = showTopicBar ? "flex" : "none";
   if (btnShuf) btnShuf.style.display = showShuffleBtn ? "inline-block" : "none";
   if (lblSlide) lblSlide.style.display = showSlideToggle ? "flex" : "none";
 }
 
-async function detectIpAndCheckAccess() {
+async function resolveVisitorIp() {
+  if (IS_SERVER_HOSTED) {
+    try {
+      const res = await fetch("/api/ip", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ip && data.ip !== "Unknown") {
+          visitorIp = data.ip.trim();
+          visitorCity = data.city || "";
+          visitorCountry = data.country || "";
+          const ipBox = document.getElementById("detectedIpBox");
+          if (ipBox) ipBox.textContent = visitorCity ? `${visitorIp} (${visitorCity})` : visitorIp;
+          return visitorIp;
+        }
+      }
+    } catch (e) {}
+  }
   try {
     const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
     const data = await res.json();
@@ -853,14 +1044,26 @@ async function detectIpAndCheckAccess() {
       const data2 = await res2.json();
       if (data2 && data2.ip) visitorIp = data2.ip.trim();
     } catch (e2) {
-      visitorIp = "Không xác định";
+      if (visitorIp === "Đang lấy IP...") visitorIp = "Không xác định";
     }
   }
   const ipBox = document.getElementById("detectedIpBox");
-  if (ipBox) ipBox.textContent = visitorIp;
+  if (ipBox) ipBox.textContent = visitorCity ? `${visitorIp} (${visitorCity})` : visitorIp;
+  return visitorIp;
+}
 
+async function detectIpAndCheckAccess() {
   await fetchCloudState();
+  if (visitorIp === "Đang lấy IP..." || visitorIp === "Không xác định") {
+    await resolveVisitorIp();
+  }
   evaluateAccessGate();
+
+  // Log returning session automatically once per browser tab so returning Users' IPs are always tracked!
+  if (activeRole && !sessionStorage.getItem("quiz_session_logged_v2")) {
+    sessionStorage.setItem("quiz_session_logged_v2", "1");
+    recordUserCodeLogin(visitorIp, activeRole === "admin" ? "Admin" : "User");
+  }
 }
 
 function evaluateAccessGate() {
@@ -871,10 +1074,9 @@ function evaluateAccessGate() {
   const adminCode = String(accessConfig.admin_code || "ADMIN123").trim();
   const userCode = String(accessConfig.user_code || "USER123").trim();
 
-  // Re-validate saved code against current Admin Code / User Code
-  if (enteredCode === adminCode) {
+  if (enteredCode.toUpperCase() === adminCode.toUpperCase()) {
     activeRole = "admin";
-  } else if (enteredCode === userCode) {
+  } else if (enteredCode.toUpperCase() === userCode.toUpperCase()) {
     activeRole = "user";
   } else if (accessConfig.gate_enabled === false) {
     activeRole = "user";
@@ -882,7 +1084,6 @@ function evaluateAccessGate() {
     activeRole = null;
   }
 
-  // Check if this IP is blocked by Admin (applies to non-admin)
   if (activeRole === "user" && (accessConfig.blocked_ips || []).includes(visitorIp)) {
     activeRole = null;
     const errEl = document.getElementById("gateError");
@@ -900,10 +1101,14 @@ function evaluateAccessGate() {
     if (btnLogout) btnLogout.style.display = "inline-block";
 
     const ipLabel = (accessConfig.ip_names || {})[visitorIp] || visitorIp;
-    if (activeRole === "admin") {
+    if (activeRole === "admin" && !previewAsUser) {
       userBadge.textContent = `👑 ADMIN (${ipLabel})`;
       userBadge.style.borderColor = "#a855f7";
       userBadge.style.color = "#e9d5ff";
+    } else if (activeRole === "admin" && previewAsUser) {
+      userBadge.textContent = `👁️ Xem thử User (${ipLabel})`;
+      userBadge.style.borderColor = "#f59e0b";
+      userBadge.style.color = "#fbbf24";
     } else {
       userBadge.textContent = `👤 Học viên: ${ipLabel}`;
       userBadge.style.borderColor = "rgba(34, 197, 94, 0.4)";
@@ -927,24 +1132,48 @@ function evaluateAccessGate() {
 }
 
 async function recordUserCodeLogin(ipAddr, roleUsed) {
+  if (visitorIp === "Đang lấy IP...") {
+    await resolveVisitorIp();
+    ipAddr = visitorIp;
+  }
+  if (IS_SERVER_HOSTED) {
+    try {
+      const res = await fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "log_visit", ip: ipAddr, role: roleUsed, user_agent: navigator.userAgent })
+      });
+      const j = await res.json().catch(() => null);
+      if (res.ok && j && j.ok) {
+        applyCloudDataObject(j.data, j.viewer);
+        return;
+      }
+    } catch (e) {}
+  }
+
   await fetchCloudState();
   if (!accessConfig.access_logs) accessConfig.access_logs = {};
   const nowStr = new Date().toLocaleString("vi-VN");
-  const key = ipAddr || "Unknown_IP";
+  const key = (ipAddr && ipAddr !== "Đang lấy IP...") ? ipAddr : "Unknown_IP";
   const existing = accessConfig.access_logs[key] || {
     ip: key,
     count: 0,
     first_seen: nowStr,
     last_seen: nowStr,
     role: roleUsed,
-    user_agent: navigator.userAgent.slice(0, 65)
+    city: visitorCity || "",
+    device: navigator.userAgent.slice(0, 65)
   };
   existing.count = (existing.count || 0) + 1;
   existing.last_seen = nowStr;
   existing.role = roleUsed;
   accessConfig.access_logs[key] = existing;
   saveState();
-  await pushCloudState();
+  await fetch(CLOUD_SYNC_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "slide_quiz_cloud_v5", data: accessConfig })
+  }).catch(() => {});
 }
 
 async function submitAccessCode() {
@@ -957,6 +1186,7 @@ async function submitAccessCode() {
   btn.disabled = true;
   btn.textContent = "Đang kiểm tra...";
   await fetchCloudState();
+  if (visitorIp === "Đang lấy IP...") await resolveVisitorIp();
   btn.disabled = false;
   btn.textContent = "Vào Web ➡";
 
@@ -966,10 +1196,12 @@ async function submitAccessCode() {
   if (code.toUpperCase() === adminCode.toUpperCase()) {
     enteredCode = adminCode;
     activeRole = "admin";
+    previewAsUser = false;
     saveState();
     errEl.style.display = "none";
+    sessionStorage.setItem("quiz_session_logged_v2", "1");
     evaluateAccessGate();
-    recordUserCodeLogin(visitorIp, "Admin");
+    await recordUserCodeLogin(visitorIp, "Admin");
     return;
   }
 
@@ -981,8 +1213,10 @@ async function submitAccessCode() {
     }
     enteredCode = userCode;
     activeRole = "user";
+    previewAsUser = false;
     saveState();
     errEl.style.display = "none";
+    sessionStorage.setItem("quiz_session_logged_v2", "1");
     evaluateAccessGate();
     await recordUserCodeLogin(visitorIp, "User");
     return;
@@ -995,6 +1229,8 @@ async function submitAccessCode() {
 function logoutCodeSession() {
   enteredCode = "";
   activeRole = null;
+  previewAsUser = false;
+  sessionStorage.removeItem("quiz_session_logged_v2");
   saveState();
   document.getElementById("accessCodeInput").value = "";
   if (currentMode === "admin") currentMode = "practice";
@@ -1078,26 +1314,26 @@ function renderSubjectsOverview() {
   `;
 }
 
-function deleteSubjectOnWeb(subj) {
+async function deleteSubjectOnWeb(subj) {
   if (!isCurrentUserAdmin()) return;
   if (!confirm(`Bạn có chắc chắn muốn XÓA môn "${subj}" khỏi danh sách môn học không?`)) return;
   deletedSubjects.add(subj);
-  questions = RAW_QUESTIONS.filter(q => !deletedSubjects.has(q.subject));
   if (currentSubject === subj) currentSubject = "ALL";
+  rebuildQuestionsFromCloudAndLocal();
   saveState();
-  pushCloudState();
+  await pushCloudPatch({ deleted_subjects: Array.from(deletedSubjects) });
   rebuildActivePool();
   renderSubjectBar();
   renderTopicBar();
   renderSubjectsOverview();
 }
 
-function restoreDeletedSubjects() {
+async function restoreDeletedSubjects() {
   if (!isCurrentUserAdmin()) return;
   deletedSubjects.clear();
-  questions = [...RAW_QUESTIONS];
+  rebuildQuestionsFromCloudAndLocal();
   saveState();
-  pushCloudState();
+  await pushCloudPatch({ deleted_subjects: [] });
   rebuildActivePool();
   renderSubjectBar();
   renderTopicBar();
@@ -1152,7 +1388,7 @@ function renderTopicsOverview() {
 async function renderAdminView() {
   const box = document.getElementById("adminView");
   box.innerHTML = `<div class="quiz-card" style="text-align:center;padding:30px;">⏳ Đang đồng bộ dữ liệu truy cập trực tuyến từ Cloud...</div>`;
-  await fetchCloudState();
+  const syncedOk = await fetchCloudState();
 
   const allSubjects = [...new Set(RAW_QUESTIONS.map(q => q.subject || "Khác"))];
   const logsMap = accessConfig.access_logs || {};
@@ -1160,6 +1396,8 @@ async function renderAdminView() {
   const ipSubjs = accessConfig.ip_subjects || {};
   const blockedList = accessConfig.blocked_ips || [];
   const ui = accessConfig.user_ui || {};
+  const overridesCount = Object.keys(accessConfig.question_overrides || {}).length;
+  const deletedQCount = deletedQuestions.size;
 
   const logEntries = Object.values(logsMap).sort((a, b) => (b.count || 0) - (a.count || 0));
   let totalUserLogins = 0;
@@ -1177,12 +1415,13 @@ async function renderAdminView() {
     `;
   }).join("");
 
-  const logRowsHtml = logEntries.map(entry => {
+  const logRowsHtml = logEntries.map((entry, rowIdx) => {
     const ip = entry.ip || "Unknown";
     const currentLabel = ipNames[ip] || "";
     const isBlocked = blockedList.includes(ip);
     const customSubjArr = ipSubjs[ip] || ["ALL"];
-    const customSubjText = customSubjArr.includes("ALL") ? "Theo mặc định Mã User" : customSubjArr.join(", ");
+    const cityStr = [entry.city, entry.country].filter(Boolean).join(", ");
+    const devStr = entry.device || entry.user_agent || "";
 
     const perIpSubjOptions = allSubjects.map(s => {
       const chk = customSubjArr.includes("ALL") || customSubjArr.includes(s);
@@ -1193,12 +1432,15 @@ async function renderAdminView() {
       <td style="padding:10px;font-family:monospace;color:#38bdf8;font-weight:700;">
         ${ip}
         ${ip === visitorIp ? '<span class="badge" style="background:#22c55e;margin-left:6px;font-size:0.7rem;">IP của bạn</span>' : ''}
+        ${cityStr ? `<div style="font-family:sans-serif;font-size:0.76rem;color:#94a3b8;font-weight:400;">📍 ${cityStr}</div>` : ''}
+        ${devStr ? `<div style="font-family:sans-serif;font-size:0.75rem;color:#cbd5e1;font-weight:400;">💻 ${devStr}</div>` : ''}
       </td>
       <td style="padding:10px;">
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input type="text" value="${currentLabel.replace(/"/g, '&quot;')}" placeholder="Đặt tên (VD: Bạn Nam, Điện thoại Hùng...)"
-            style="background:#0f172a;color:#4ade80;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-weight:600;width:210px;"
+        <div style="display:flex;gap:5px;align-items:center;">
+          <input type="text" id="nick_${rowIdx}" value="${currentLabel.replace(/"/g, '&quot;')}" placeholder="Đặt tên (VD: Bạn Nam...)"
+            style="background:#0f172a;color:#4ade80;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-weight:600;width:180px;"
             onchange="saveIpNickname('${ip}', this.value)">
+          <button class="btn" style="padding:5px 8px;font-size:0.76rem;" onclick="saveIpNickname('${ip}', document.getElementById('nick_${rowIdx}').value)">💾</button>
         </div>
       </td>
       <td style="padding:10px;text-align:center;">
@@ -1217,43 +1459,48 @@ async function renderAdminView() {
       </td>
       <td style="padding:10px;text-align:right;white-space:nowrap;">
         <button class="btn ${isBlocked ? 'btn-primary' : 'btn-danger'}" style="padding:5px 10px;font-size:0.78rem;" onclick="toggleBlockIp('${ip}')">
-          ${isBlocked ? '🔓 Mở khóa IP' : '⛔ Chặn IP'}
+          ${isBlocked ? '🔓 Mở khóa' : '⛔ Chặn IP'}
         </button>
         <button class="btn" style="padding:5px 8px;font-size:0.78rem;margin-left:4px;" onclick="deleteIpLog('${ip}')" title="Xóa dòng lịch sử này">🗑️</button>
       </td>
     </tr>`;
   }).join("");
 
+  const statusBanner = syncedOk
+    ? `<span style="color:#4ade80;font-size:0.84rem;font-weight:600;">✅ Đã kết nối Cloud Sync (${IS_SERVER_HOSTED ? 'Vercel API /api/state' : 'Direct Cloud'})</span>`
+    : `<span style="color:#f87171;font-size:0.84rem;font-weight:600;">⚠️ Lỗi đồng bộ Cloud: ${lastCloudError || 'Không kết nối được'}</span>`;
+
   box.innerHTML = `
     <div class="quiz-card" style="margin-bottom:20px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
           <h2 style="font-size:1.3rem;color:#38bdf8;">👑 Bảng Điều Khiển Admin — Quản Lý Mã Truy Cập, Lịch Sử IP & Giao Diện User</h2>
-          <p style="color:var(--muted);font-size:0.88rem;">Mọi thay đổi bên dưới được lưu trực tuyến lên Cloud và áp dụng ngay lập tức cho tất cả người dùng trên Vercel!</p>
+          <div style="margin-top:4px;">${statusBanner}</div>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" style="background:#4c1d95;border-color:#8b5cf6;" onclick="toggleUserPreviewMode()">👁️ Xem thử góc nhìn User</button>
           <button class="btn" onclick="renderAdminView()">🔄 Làm mới danh sách IP</button>
           <button class="btn btn-primary" onclick="saveAllAdminSettings()">💾 Lưu toàn bộ cài đặt Admin</button>
         </div>
       </div>
 
       <!-- Summary Stat Cards -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;margin-bottom:18px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));gap:12px;margin-bottom:18px;">
         <div style="background:rgba(15,23,42,0.7);border:1px solid var(--border);padding:14px;border-radius:12px;">
           <div style="font-size:0.82rem;color:var(--muted);">🔑 Tổng lượt nhập Mã User</div>
-          <div style="font-size:1.6rem;font-weight:800;color:#4ade80;">${totalUserLogins} lượt</div>
+          <div style="font-size:1.5rem;font-weight:800;color:#4ade80;">${totalUserLogins} lượt</div>
         </div>
         <div style="background:rgba(15,23,42,0.7);border:1px solid var(--border);padding:14px;border-radius:12px;">
-          <div style="font-size:0.82rem;color:var(--muted);">🌐 Số địa chỉ IP đã truy cập</div>
-          <div style="font-size:1.6rem;font-weight:800;color:#38bdf8;">${logEntries.length} IP</div>
+          <div style="font-size:0.82rem;color:var(--muted);">🌐 Số IP đã truy cập</div>
+          <div style="font-size:1.5rem;font-weight:800;color:#38bdf8;">${logEntries.length} IP</div>
         </div>
         <div style="background:rgba(15,23,42,0.7);border:1px solid var(--border);padding:14px;border-radius:12px;">
-          <div style="font-size:0.82rem;color:var(--muted);">🏷️ Số IP đã được bạn đặt tên</div>
-          <div style="font-size:1.6rem;font-weight:800;color:#c084fc;">${Object.keys(ipNames).filter(k => ipNames[k]).length} tên</div>
+          <div style="font-size:0.82rem;color:var(--muted);">🏷️ Số IP đã đặt tên</div>
+          <div style="font-size:1.5rem;font-weight:800;color:#c084fc;">${Object.keys(ipNames).filter(k => ipNames[k]).length} tên</div>
         </div>
         <div style="background:rgba(15,23,42,0.7);border:1px solid var(--border);padding:14px;border-radius:12px;">
-          <div style="font-size:0.82rem;color:var(--muted);">⛔ Số IP đang bị khóa</div>
-          <div style="font-size:1.6rem;font-weight:800;color:#f87171;">${blockedList.length} IP</div>
+          <div style="font-size:0.82rem;color:var(--muted);">✏️ Câu đã sửa / ẩn trên Web</div>
+          <div style="font-size:1.5rem;font-weight:800;color:#fbbf24;">${overridesCount} / ${deletedQCount}</div>
         </div>
       </div>
 
@@ -1319,19 +1566,28 @@ async function renderAdminView() {
             <input type="checkbox" id="uiShowExplanation" ${ui.show_explanation !== false ? 'checked' : ''}> Hiện lời giải thích Tiếng Việt khi User làm xong câu
           </label>
         </div>
-        <div style="margin-top:12px;text-align:right;">
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <span style="font-size:0.82rem;color:var(--muted);">💡 Muốn sửa nội dung câu hỏi/đáp án? Bấm nút <b>✏️ Sửa câu hỏi (Admin)</b> ngay trên từng câu hỏi ở tab <b>🎯 Luyện Từng Câu</b> hoặc <b>📚 Tra Cứu Đề</b>!</span>
           <button class="btn btn-primary" onclick="saveAllAdminSettings()">💾 Áp dụng ngay cho tất cả Users</button>
         </div>
       </div>
+
+      ${(deletedQCount > 0 || overridesCount > 0) ? `
+      <div style="background:rgba(15,23,42,0.55);padding:14px 16px;border-radius:12px;border:1px solid var(--border);margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <span style="font-size:0.9rem;color:#cbd5e1;">🛠️ Bạn đã chỉnh sửa <b>${overridesCount}</b> câu hỏi và xóa/ẩn <b>${deletedQCount}</b> câu hỏi trực tiếp trên Web.</span>
+        <div style="display:flex;gap:8px;">
+          ${deletedQCount > 0 ? `<button class="btn" onclick="restoreAllDeletedQuestions()">♻️ Khôi phục ${deletedQCount} câu đã xóa</button>` : ''}
+        </div>
+      </div>` : ''}
 
       <!-- Section 3: IP Access Log & Nickname Tagging -->
       <div style="background:rgba(15,23,42,0.55);padding:16px;border-radius:12px;border:1px solid var(--border);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
             <h3 style="font-size:1.05rem;color:#4ade80;">📡 3. Thống Kê Lượt Nhập Mã & Quản Lý Địa Chỉ IP Truy Cập</h3>
-            <p style="font-size:0.84rem;color:var(--muted);">Mỗi khi có người nhập Mã User vào web, IP và số lượt vào của họ sẽ tự động hiện ở bảng dưới đây. Hãy gõ tên vào ô <b>"Đặt tên gợi nhớ"</b> để lần sau nhìn vào là biết ngay ai đang truy cập!</p>
+            <p style="font-size:0.84rem;color:var(--muted);">Mỗi khi có bất kỳ ai (từ điện thoại hay máy tính khác) mở web hoặc nhập Mã User, IP + khu vực + thiết bị của họ sẽ tự động được ghi lại vào bảng dưới đây.</p>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <input type="text" id="manualIpInput" placeholder="Thêm trước IP (VD: 113.161.1.2)" style="background:#0f172a;color:#fff;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-size:0.85rem;">
             <input type="text" id="manualNameInput" placeholder="Tên người dùng..." style="background:#0f172a;color:#4ade80;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-size:0.85rem;">
             <button class="btn" style="padding:6px 12px;font-size:0.82rem;" onclick="addManualIpEntry()">➕ Đặt tên IP</button>
@@ -1342,17 +1598,17 @@ async function renderAdminView() {
           <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
             <thead>
               <tr style="border-bottom:2px solid var(--border);text-align:left;color:#38bdf8;">
-                <th style="padding:10px;">Địa chỉ IP</th>
-                <th style="padding:10px;">Đặt tên gợi nhớ (Nhìn vào biết ai)</th>
+                <th style="padding:10px;">Địa chỉ IP / Thiết bị</th>
+                <th style="padding:10px;">Đặt tên gợi nhớ</th>
                 <th style="padding:10px;text-align:center;">Mã đã nhập</th>
                 <th style="padding:10px;text-align:center;">Số lượt vào</th>
                 <th style="padding:10px;">Thời gian truy cập</th>
-                <th style="padding:10px;">Phân quyền môn riêng cho IP này</th>
+                <th style="padding:10px;">Phân quyền môn riêng</th>
                 <th style="padding:10px;text-align:right;">Khóa / Xóa</th>
               </tr>
             </thead>
             <tbody>
-              ${logRowsHtml || `<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted);">Chưa có lượt nhập mã nào được ghi nhận. Khi bạn hoặc người khác nhập Mã User, IP sẽ xuất hiện tại đây!</td></tr>`}
+              ${logRowsHtml || `<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted);">Chưa có lượt nhập mã nào được ghi nhận. Khi có người vào Web, IP của họ sẽ tự động xuất hiện tại đây!</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -1370,13 +1626,7 @@ async function saveAllAdminSettings() {
   const checkedSubjs = Array.from(document.querySelectorAll(".adm-global-subj-cb:checked")).map(cb => cb.value);
   const allowed_subjects = (checkedSubjs.length === allSubjs.length) ? ["ALL"] : checkedSubjs;
 
-  accessConfig.admin_code = admCode;
-  accessConfig.user_code = usrCode;
-  accessConfig.gate_enabled = gateEn;
-  accessConfig.allowed_subjects = allowed_subjects;
-  enteredCode = admCode;
-
-  accessConfig.user_ui = {
+  const newUi = {
     site_title: (document.getElementById("uiSiteTitle")?.value || "").trim() || "🎓 Hệ Thống Ôn Thi Trắc Nghiệm Đa Môn",
     announcement: (document.getElementById("uiAnnouncement")?.value || "").trim(),
     show_topic_bar: Boolean(document.getElementById("uiShowTopicBar")?.checked),
@@ -1388,10 +1638,28 @@ async function saveAllAdminSettings() {
     show_explanation: Boolean(document.getElementById("uiShowExplanation")?.checked)
   };
 
+  accessConfig.admin_code = admCode;
+  accessConfig.user_code = usrCode;
+  accessConfig.gate_enabled = gateEn;
+  accessConfig.allowed_subjects = allowed_subjects;
+  accessConfig.user_ui = newUi;
+  enteredCode = admCode;
+
   saveState();
   applyUserUiCustomizations();
-  await pushCloudState();
-  alert("✅ Đã lưu và đồng bộ toàn bộ cài đặt Admin & Giao diện User lên Cloud!");
+
+  const res = await pushCloudPatch({
+    admin_code: admCode,
+    user_code: usrCode,
+    gate_enabled: gateEn,
+    allowed_subjects,
+    user_ui: newUi
+  });
+  if (res.ok) {
+    alert("✅ Đã lưu và đồng bộ thành công lên Cloud cho toàn bộ người dùng!");
+  } else {
+    alert("⚠️ Đã lưu tạm trên máy này nhưng LỖI đồng bộ Cloud: " + (res.error || "Không rõ") + "\nHãy kiểm tra kết nối mạng hoặc thử lại!");
+  }
   renderAdminView();
 }
 
@@ -1399,7 +1667,10 @@ async function saveIpNickname(ip, nickname) {
   if (!accessConfig.ip_names) accessConfig.ip_names = {};
   accessConfig.ip_names[ip] = (nickname || "").trim();
   saveState();
-  await pushCloudState();
+  const res = await pushCloudPatch({ ip_names: accessConfig.ip_names });
+  if (!res.ok) {
+    alert("⚠️ Lỗi lưu tên IP lên Cloud: " + (res.error || ""));
+  }
   evaluateAccessGate();
 }
 
@@ -1409,19 +1680,20 @@ async function addManualIpEntry() {
   if (!ip) return;
   if (!accessConfig.ip_names) accessConfig.ip_names = {};
   accessConfig.ip_names[ip] = name;
-  if (!accessConfig.access_logs) accessConfig.access_logs = {};
-  if (!accessConfig.access_logs[ip]) {
-    const nowStr = new Date().toLocaleString("vi-VN");
-    accessConfig.access_logs[ip] = {
-      ip,
-      count: 0,
-      first_seen: nowStr,
-      last_seen: "Chưa đăng nhập",
-      role: "User"
-    };
-  }
+  const nowStr = new Date().toLocaleString("vi-VN");
+  const ensureEntry = {
+    ip,
+    count: 0,
+    first_seen: nowStr,
+    last_seen: "Chưa đăng nhập",
+    role: "User"
+  };
   saveState();
-  await pushCloudState();
+  const res = await pushCloudPatch({
+    ip_names: accessConfig.ip_names,
+    ensure_ip_log: ensureEntry
+  });
+  if (!res.ok) alert("⚠️ Lỗi lưu lên Cloud: " + (res.error || ""));
   renderAdminView();
 }
 
@@ -1431,7 +1703,7 @@ async function updateIpCustomSubjects(ip) {
   if (!accessConfig.ip_subjects) accessConfig.ip_subjects = {};
   accessConfig.ip_subjects[ip] = (cbs.length === allSubjs.length) ? ["ALL"] : cbs;
   saveState();
-  await pushCloudState();
+  await pushCloudPatch({ ip_subjects: accessConfig.ip_subjects });
 }
 
 async function toggleBlockIp(ip) {
@@ -1443,7 +1715,7 @@ async function toggleBlockIp(ip) {
     accessConfig.blocked_ips.push(ip);
   }
   saveState();
-  await pushCloudState();
+  await pushCloudPatch({ blocked_ips: accessConfig.blocked_ips });
   renderAdminView();
 }
 
@@ -1452,8 +1724,117 @@ async function deleteIpLog(ip) {
     delete accessConfig.access_logs[ip];
   }
   saveState();
-  await pushCloudState();
+  await pushCloudPatch({ remove_ip_log: ip });
   renderAdminView();
+}
+
+async function restoreAllDeletedQuestions() {
+  if (!isCurrentUserAdmin()) return;
+  deletedQuestions.clear();
+  accessConfig.deleted_questions = [];
+  rebuildQuestionsFromCloudAndLocal();
+  saveState();
+  await pushCloudPatch({ deleted_questions: [] });
+  rebuildActivePool();
+  renderAdminView();
+}
+
+function openAdminQuestionModal(qId) {
+  if (!isCurrentUserAdmin()) return;
+  const q = questions.find(item => item.id === qId);
+  if (!q) return;
+  document.getElementById("admEditQId").value = q.id;
+  document.getElementById("admEditSubj").value = q.subject || "";
+  document.getElementById("admEditTopic").value = q.topic || "";
+  document.getElementById("admEditQText").value = q.question || "";
+  const opts = q.options || {};
+  ["A", "B", "C", "D", "E", "F"].forEach(l => {
+    const el = document.getElementById("admEditOpt" + l);
+    if (el) el.value = opts[l] || "";
+  });
+  document.getElementById("admEditAns").value = (q.answers || []).join("");
+  document.getElementById("admEditExp").value = q.explanation || "";
+  document.getElementById("adminEditModal").style.display = "flex";
+}
+
+function closeAdminQuestionModal() {
+  document.getElementById("adminEditModal").style.display = "none";
+}
+
+async function saveAdminQuestionEdit() {
+  if (!isCurrentUserAdmin()) return;
+  const qId = parseInt(document.getElementById("admEditQId").value, 10);
+  if (!qId) return;
+
+  const newSubj = document.getElementById("admEditSubj").value.trim() || "Chung";
+  const newTopic = document.getElementById("admEditTopic").value.trim() || "Tổng hợp";
+  const newQText = document.getElementById("admEditQText").value.trim();
+  const newOpts = {};
+  ["A", "B", "C", "D", "E", "F"].forEach(l => {
+    const val = (document.getElementById("admEditOpt" + l)?.value || "").trim();
+    if (val) newOpts[l] = val;
+  });
+  const rawAns = document.getElementById("admEditAns").value.toUpperCase();
+  const newAns = [...new Set(rawAns.match(/[A-F]/g) || [])];
+  const newExp = document.getElementById("admEditExp").value.trim();
+
+  if (!accessConfig.question_overrides) accessConfig.question_overrides = {};
+  accessConfig.question_overrides[String(qId)] = {
+    subject: newSubj,
+    topic: newTopic,
+    question: newQText,
+    options: newOpts,
+    answers: newAns,
+    explanation: newExp
+  };
+
+  const btn = document.getElementById("btnSaveQEdit");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang lưu..."; }
+  rebuildQuestionsFromCloudAndLocal();
+  saveState();
+  const res = await pushCloudPatch({ question_overrides: accessConfig.question_overrides });
+  if (btn) { btn.disabled = false; btn.textContent = "💾 Lưu & Đồng bộ cho mọi User"; }
+
+  closeAdminQuestionModal();
+  rebuildActivePool();
+  renderSubjectBar();
+  renderTopicBar();
+  if (currentMode === "list") renderListView();
+  else renderCurrentQuestion();
+
+  if (!res.ok) {
+    alert("⚠️ Đã lưu trên máy này nhưng lỗi đồng bộ Cloud: " + (res.error || ""));
+  }
+}
+
+async function resetSingleQuestionOverride() {
+  const qId = String(document.getElementById("admEditQId").value || "");
+  if (!qId || !accessConfig.question_overrides) return;
+  delete accessConfig.question_overrides[qId];
+  rebuildQuestionsFromCloudAndLocal();
+  saveState();
+  await pushCloudPatch({ question_overrides: accessConfig.question_overrides });
+  closeAdminQuestionModal();
+  rebuildActivePool();
+  if (currentMode === "list") renderListView();
+  else renderCurrentQuestion();
+}
+
+async function deleteCurrentEditingQuestion() {
+  const qId = parseInt(document.getElementById("admEditQId").value, 10);
+  if (!qId) return;
+  if (!confirm(`Bạn có chắc chắn muốn XÓA câu #${qId} khỏi Web (áp dụng cho mọi User)?`)) return;
+  deletedQuestions.add(qId);
+  accessConfig.deleted_questions = Array.from(deletedQuestions);
+  rebuildQuestionsFromCloudAndLocal();
+  saveState();
+  await pushCloudPatch({ deleted_questions: accessConfig.deleted_questions });
+  closeAdminQuestionModal();
+  rebuildActivePool();
+  renderSubjectBar();
+  renderTopicBar();
+  if (currentMode === "list") renderListView();
+  else renderCurrentQuestion();
 }
 
 function openSubjectPractice(subj) {
@@ -1687,7 +2068,8 @@ function renderCurrentQuestion() {
         <span class="subj-tag">📘 ${q.subject || 'Chung'}</span>
         <span class="topic-tag" onclick="selectTopic('${(q.topic || '').replace(/'/g, "\\'")}')" title="Bấm để lọc toàn bộ câu hỏi cùng nhóm kiến thức này">🧠 ${q.topic || 'Tổng hợp'} (${sameTopicCount} câu)</span>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        ${isCurrentUserAdmin() ? `<button class="btn" style="padding:4px 10px;font-size:0.8rem;background:#4c1d95;border-color:#8b5cf6;" onclick="openAdminQuestionModal(${q.id})">✏️ Sửa câu hỏi (Admin)</button>` : ''}
         <span class="kbd-hint">Sửa đáp án (VD: C hoặc ADE):</span>
         <input class="edit-ans-input" value="${q.answers.join('')}" onchange="overrideAnswer(${q.id}, this.value)">
       </div>
@@ -1846,7 +2228,10 @@ function renderListView() {
           <span class="subj-tag">📘 ${q.subject || 'Chung'}</span>
           <span class="topic-tag" onclick="openTopicPractice('${(q.topic || '').replace(/'/g, "\\'")}')">🧠 ${q.topic || 'Tổng hợp'}</span>
         </div>
-        <span style="color:#4ade80;font-weight:700;">Đáp án đúng: ${q.answers.join(", ") || "?"}</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          ${isCurrentUserAdmin() ? `<button class="btn" style="padding:3px 9px;font-size:0.78rem;background:#4c1d95;border-color:#8b5cf6;" onclick="openAdminQuestionModal(${q.id})">✏️ Sửa câu (Admin)</button>` : ''}
+          <span style="color:#4ade80;font-weight:700;">Đáp án đúng: ${q.answers.join(", ") || "?"}</span>
+        </div>
       </div>
       <div style="font-weight:600;font-size:1.05rem;margin-bottom:10px;">${q.question || "(Câu hỏi hình ảnh)"}</div>
       ${q.slide_img ? `<div style="margin-bottom:10px;"><img loading="lazy" src="${q.slide_img}" style="max-height:180px;border-radius:8px;background:#fff;padding:4px;"></div>` : ''}

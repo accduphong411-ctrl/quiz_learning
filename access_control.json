@@ -11,9 +11,9 @@
   },
   "ip_subjects": {},
   "user_ui": {
-    "site_title": "🎓 Hệ Thống Ôn Thi Trắc Nghiệm Đa Môn",
-    "announcement": "",
-    "show_topic_bar": true,
+    "site_title": "Cách mà Khanh nâng niu mầm non Việt :))",
+    "announcement": "Tôn Hoa Khanh tài trợ ae dùng thoải mái nghen =)))",
+    "show_topic_bar": false,
     "show_topics_tab": true,
     "show_wrong_tab": true,
     "show_list_tab": true,
@@ -21,6 +21,15 @@
     "show_slide_toggle": true,
     "show_explanation": true
   },
-  "access_logs": {},
+  "access_logs": {
+    "42.117.87.73": {
+      "ip": "42.117.87.73",
+      "count": 4,
+      "first_seen": "13:30:10 16/11/2026",
+      "last_seen": "13:42:51, 16/11/2026",
+      "role": "User",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHT"
+    }
+  },
   "cloud_sync_url": "https://api.restful-api.dev/objects/ff808181a09d98f701a1e2f296953614"
 }
