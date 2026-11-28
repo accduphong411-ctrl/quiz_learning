@@ -12,9 +12,9 @@
   "ip_subjects": {},
   "user_ui": {
     "site_title": "Cách mà Khanh nâng niu mầm non Việt :))",
-    "announcement": "Tôn Hoa Khanh tài trợ ae dùng thoải mái nghen =)))",
+    "announcement": "",
     "show_topic_bar": false,
-    "show_topics_tab": true,
+    "show_topics_tab": false,
     "show_wrong_tab": true,
     "show_list_tab": true,
     "show_shuffle_btn": true,

@@ -19,7 +19,7 @@ function getClientIpInfo(req) {
 
 function summarizeDevice(ua) {
   const s = String(ua || "");
-  let os = "Khác";
+  let os = "ThietBi";
   if (/iPhone/i.test(s)) os = "iPhone";
   else if (/iPad/i.test(s)) os = "iPad";
   else if (/Android/i.test(s)) os = "Android";
@@ -36,8 +36,27 @@ function summarizeDevice(ua) {
   return br ? `${os} (${br})` : os;
 }
 
+async function parseRequestBody(req) {
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === "string") {
+      try { return JSON.parse(req.body); } catch (e) { return {}; }
+    }
+    return req.body;
+  }
+  return await new Promise((resolve) => {
+    let raw = "";
+    req.on("data", (chunk) => { raw += chunk; });
+    req.on("end", () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch (e) { resolve({}); }
+    });
+    req.on("error", () => resolve({}));
+  });
+}
+
 async function readCloud() {
-  const r = await fetch(CLOUD_URL, { cache: "no-store" });
+  const r = await fetch(CLOUD_URL, {
+    headers: { "Cache-Control": "no-cache" }
+  });
   if (!r.ok) {
     throw new Error("Cloud GET HTTP " + r.status);
   }
@@ -66,15 +85,11 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       const data = await readCloud();
-      return res.status(200).json({ ok: true, data, viewer });
+      return res.status(200).json({ ok: true, api_active: true, data, viewer });
     }
 
     if (req.method === "POST" || req.method === "PUT") {
-      let body = req.body;
-      if (typeof body === "string") {
-        try { body = JSON.parse(body); } catch (e) { body = {}; }
-      }
-      body = body || {};
+      const body = await parseRequestBody(req);
       const current = await readCloud();
       if (!current.access_logs || typeof current.access_logs !== "object") {
         current.access_logs = {};
@@ -82,26 +97,32 @@ module.exports = async (req, res) => {
 
       if (body.action === "log_visit") {
         const ip = viewer.ip && viewer.ip !== "Unknown" ? viewer.ip : (body.ip || "Unknown");
+        const device = summarizeDevice(req.headers["user-agent"] || body.user_agent || "");
+        const role = body.role || "User";
+        const key = `${ip}__${device}`;
         const nowStr = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-        const existing = current.access_logs[ip] || {
+        const existing = current.access_logs[key] || {
+          key,
           ip,
           count: 0,
           first_seen: nowStr,
           last_seen: nowStr,
-          role: body.role || "User",
+          role,
           city: viewer.city || "",
           country: viewer.country || "",
-          device: summarizeDevice(req.headers["user-agent"] || body.user_agent || "")
+          device
         };
+        existing.key = key;
+        existing.ip = ip;
         existing.count = (existing.count || 0) + 1;
         existing.last_seen = nowStr;
-        existing.role = body.role || existing.role || "User";
+        existing.role = role;
         if (viewer.city) existing.city = viewer.city;
         if (viewer.country) existing.country = viewer.country;
-        existing.device = summarizeDevice(req.headers["user-agent"] || body.user_agent || "");
-        current.access_logs[ip] = existing;
+        existing.device = device;
+        current.access_logs[key] = existing;
         const saved = await writeCloud(current);
-        return res.status(200).json({ ok: true, data: saved, viewer });
+        return res.status(200).json({ ok: true, api_active: true, data: saved, viewer });
       }
 
       if (body.action === "admin_patch" && body.patch && typeof body.patch === "object") {
@@ -121,16 +142,15 @@ module.exports = async (req, res) => {
           delete current.access_logs[p.remove_ip_log];
         }
         if (p.ensure_ip_log && typeof p.ensure_ip_log === "object") {
-          const eip = p.ensure_ip_log.ip;
-          if (eip && !current.access_logs[eip]) {
-            current.access_logs[eip] = p.ensure_ip_log;
+          const ek = p.ensure_ip_log.key || p.ensure_ip_log.ip;
+          if (ek && !current.access_logs[ek]) {
+            current.access_logs[ek] = p.ensure_ip_log;
           }
         }
         const saved = await writeCloud(current);
-        return res.status(200).json({ ok: true, data: saved, viewer });
+        return res.status(200).json({ ok: true, api_active: true, data: saved, viewer });
       }
 
-      // Legacy full-replace fallback while preserving any newly arrived access_logs
       const incoming = body.data || body;
       const merged = {
         ...current,
@@ -138,7 +158,7 @@ module.exports = async (req, res) => {
         access_logs: { ...(current.access_logs || {}), ...(incoming.access_logs || {}) }
       };
       const saved = await writeCloud(merged);
-      return res.status(200).json({ ok: true, data: saved, viewer });
+      return res.status(200).json({ ok: true, api_active: true, data: saved, viewer });
     }
 
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
