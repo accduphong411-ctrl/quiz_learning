@@ -1068,10 +1068,15 @@ async function detectIpAndCheckAccess() {
   }
   evaluateAccessGate();
 
-  // Log returning session automatically once per browser tab so returning Users' IPs are always tracked!
-  if (activeRole && !sessionStorage.getItem("quiz_session_logged_v2")) {
-    sessionStorage.setItem("quiz_session_logged_v2", "1");
-    await recordUserCodeLogin(visitorIp, activeRole === "admin" ? "Admin" : "User");
+  const myDev = summarizeClientDevice(navigator.userAgent);
+  const myLogKey = `${visitorIp}__${myDev}`;
+  const missingInLogs = !accessConfig.access_logs || (!accessConfig.access_logs[myLogKey] && !accessConfig.access_logs[visitorIp]);
+
+  if (activeRole && (missingInLogs || !sessionStorage.getItem("quiz_session_logged_v4"))) {
+    const ok = await recordUserCodeLogin(visitorIp, activeRole === "admin" ? "Admin" : "User");
+    if (ok) {
+      sessionStorage.setItem("quiz_session_logged_v4", "1");
+    }
     if (currentMode === "admin") renderAdminView();
   }
 }
@@ -1160,7 +1165,7 @@ function summarizeClientDevice(ua) {
 }
 
 async function recordUserCodeLogin(ipAddr, roleUsed) {
-  if (visitorIp === "Đang lấy IP...") {
+  if (visitorIp === "Đang lấy IP..." || visitorIp === "Không xác định") {
     await resolveVisitorIp();
     ipAddr = visitorIp;
   }
@@ -1174,10 +1179,15 @@ async function recordUserCodeLogin(ipAddr, roleUsed) {
       const j = await res.json().catch(() => null);
       if (res.ok && j && j.ok) {
         usedVercelApi = true;
+        lastCloudError = "";
         applyCloudDataObject(j.data, j.viewer);
-        return;
+        return true;
+      } else {
+        lastCloudError = (j && j.error) ? j.error : ("POST /api/state HTTP " + res.status);
       }
-    } catch (e) {}
+    } catch (e) {
+      lastCloudError = String(e && e.message ? e.message : e);
+    }
   }
 
   await fetchCloudState();
@@ -1204,27 +1214,37 @@ async function recordUserCodeLogin(ipAddr, roleUsed) {
   existing.device = dev;
   accessConfig.access_logs[key] = existing;
   saveState();
-  await fetch(CLOUD_SYNC_URL, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: "slide_quiz_cloud_v5",
-      data: {
-        admin_code: accessConfig.admin_code,
-        user_code: accessConfig.user_code,
-        gate_enabled: accessConfig.gate_enabled !== false,
-        allowed_subjects: accessConfig.allowed_subjects || ["ALL"],
-        blocked_ips: accessConfig.blocked_ips || [],
-        ip_names: accessConfig.ip_names || {},
-        ip_subjects: accessConfig.ip_subjects || {},
-        user_ui: accessConfig.user_ui || {},
-        access_logs: accessConfig.access_logs || {},
-        deleted_subjects: Array.from(deletedSubjects),
-        deleted_questions: Array.from(deletedQuestions),
-        question_overrides: accessConfig.question_overrides || {}
-      }
-    })
-  }).catch(() => {});
+  try {
+    const putRes = await fetch(CLOUD_SYNC_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "slide_quiz_cloud_v5",
+        data: {
+          admin_code: accessConfig.admin_code,
+          user_code: accessConfig.user_code,
+          gate_enabled: accessConfig.gate_enabled !== false,
+          allowed_subjects: accessConfig.allowed_subjects || ["ALL"],
+          blocked_ips: accessConfig.blocked_ips || [],
+          ip_names: accessConfig.ip_names || {},
+          ip_subjects: accessConfig.ip_subjects || {},
+          user_ui: accessConfig.user_ui || {},
+          access_logs: accessConfig.access_logs || {},
+          deleted_subjects: Array.from(deletedSubjects),
+          deleted_questions: Array.from(deletedQuestions),
+          question_overrides: accessConfig.question_overrides || {}
+        }
+      })
+    });
+    if (putRes.ok) {
+      lastCloudError = "";
+      return true;
+    }
+    lastCloudError = "Cloud PUT HTTP " + putRes.status;
+  } catch (e) {
+    lastCloudError = String(e && e.message ? e.message : e);
+  }
+  return false;
 }
 
 async function submitAccessCode() {
@@ -1250,9 +1270,9 @@ async function submitAccessCode() {
     previewAsUser = false;
     saveState();
     errEl.style.display = "none";
-    sessionStorage.setItem("quiz_session_logged_v2", "1");
     evaluateAccessGate();
-    await recordUserCodeLogin(visitorIp, "Admin");
+    const ok = await recordUserCodeLogin(visitorIp, "Admin");
+    if (ok) sessionStorage.setItem("quiz_session_logged_v4", "1");
     return;
   }
 
@@ -1267,9 +1287,9 @@ async function submitAccessCode() {
     previewAsUser = false;
     saveState();
     errEl.style.display = "none";
-    sessionStorage.setItem("quiz_session_logged_v2", "1");
     evaluateAccessGate();
-    await recordUserCodeLogin(visitorIp, "User");
+    const ok = await recordUserCodeLogin(visitorIp, "User");
+    if (ok) sessionStorage.setItem("quiz_session_logged_v4", "1");
     return;
   }
 
@@ -1281,7 +1301,7 @@ function logoutCodeSession() {
   enteredCode = "";
   activeRole = null;
   previewAsUser = false;
-  sessionStorage.removeItem("quiz_session_logged_v2");
+  sessionStorage.removeItem("quiz_session_logged_v4");
   saveState();
   document.getElementById("accessCodeInput").value = "";
   if (currentMode === "admin") currentMode = "practice";
